@@ -33,7 +33,7 @@ const Layout = ({ children }: Readonly<{ children: ReactNode }>) => {
             <body
                 className={`${geistSans.variable} ${geistMono.variable} bg-background text-foreground overscroll-none antialiased`}>
                 <ThemeProvider attribute='class'>
-                    <NavigationBar />
+                    {/* <NavigationBar /> */}
                     {children}
                     <Toaster />
                 </ThemeProvider>
