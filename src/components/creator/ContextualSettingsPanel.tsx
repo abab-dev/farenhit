@@ -21,35 +21,37 @@ const ContextualSettingsPanel: React.FC<ContextualSettingsPanelProps> = ({
     activeSelection,
     setActiveSelection
 }) => {
-    const handleClose = () => {
-        setActiveSelection({ type: 'slide', id: slide.id });
+    if (!activeSelection.id || !slide) return null;
+
+    const handleClose = () => setActiveSelection({ type: '', id: null });
+
+    const renderSettings = () => {
+        switch (activeSelection.type) {
+            case 'question-block':
+                if (slide.type === 'multiple-choice' || slide.type === 'text-response') {
+                    return <QuestionBlockSettings slide={slide} updateSlide={updateSlide} onClose={handleClose} />;
+                }
+
+                return null;
+            case 'options-block':
+                return (
+                    <OptionsBlockSettings
+                        slide={slide as MultipleChoiceSlideType}
+                        updateSlide={updateSlide}
+                        onClose={handleClose}
+                    />
+                );
+            case 'slide':
+            default:
+                return <GlobalSlideSettings slide={slide} updateSlide={updateSlide} onClose={handleClose} />;
+        }
     };
 
-    if (!slide) {
-        return <div className='text-center text-sm text-gray-500'>No slide selected.</div>;
-    }
-
-    switch (activeSelection.type) {
-        case 'question-block':
-            return (
-                <QuestionBlockSettings
-                    slide={slide as MultipleChoiceSlideType}
-                    updateSlide={updateSlide}
-                    onClose={handleClose}
-                />
-            );
-        case 'options-block':
-            return (
-                <OptionsBlockSettings
-                    slide={slide as MultipleChoiceSlideType}
-                    updateSlide={updateSlide}
-                    onClose={handleClose}
-                />
-            );
-        case 'slide':
-        default:
-            return <GlobalSlideSettings slide={slide} updateSlide={updateSlide} onClose={handleClose} />;
-    }
+    return (
+        <div className='fixed top-16 right-0 z-50 h-[calc(100vh-4rem)] w-80 overflow-y-auto border-l border-gray-200 bg-white p-4 shadow-xl'>
+            {renderSettings()}
+        </div>
+    );
 };
 
 export { ContextualSettingsPanel };

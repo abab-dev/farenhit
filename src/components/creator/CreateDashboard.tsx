@@ -25,9 +25,11 @@ const CreatorDashboard: React.FC = () => {
     const selectedSlide = getSelectedSlide();
 
     const [activeSelection, setActiveSelection] = useState({ type: 'slide', id: selectedSlideId });
+    const [showSettingsPanel, setShowSettingsPanel] = useState(!!selectedSlide);
 
     React.useEffect(() => {
         setActiveSelection({ type: 'slide', id: selectedSlideId });
+        setShowSettingsPanel(!!selectedSlide);
     }, [selectedSlideId]);
 
     const handleSavePresentation = useCallback(() => {
@@ -49,7 +51,8 @@ const CreatorDashboard: React.FC = () => {
     }, [slides]);
 
     return (
-        <div className='flex h-screen w-full flex-col bg-gray-50 text-gray-800'>
+        <div className='relative flex h-screen w-full flex-col bg-gray-50 text-gray-800'>
+            {/* Top Bar */}
             <div className='flex h-16 w-full items-center justify-between border-b border-gray-200 bg-white px-4'>
                 <div className='flex items-center space-x-4'>
                     <div className='text-lg font-semibold text-purple-700'>Farenhit</div>
@@ -64,7 +67,9 @@ const CreatorDashboard: React.FC = () => {
                 </div>
             </div>
 
-            <div className='flex flex-grow'>
+            {/* Main Content */}
+            <div className='flex flex-grow overflow-hidden'>
+                {/* Left Sidebar */}
                 <div className='flex w-60 flex-col border-r border-gray-200 bg-white p-4'>
                     <SlideListPanel
                         slides={slides}
@@ -75,7 +80,9 @@ const CreatorDashboard: React.FC = () => {
                         onReorderSlides={reorderSlides}
                     />
                 </div>
-                <div className='flex flex-grow flex-col items-center justify-center bg-gray-100 p-8'>
+
+                {/* Central Slide Canvas */}
+                <div className='flex flex-grow flex-col items-center overflow-y-auto bg-gray-100 p-8'>
                     {selectedSlide ? (
                         <div className='w-full max-w-4xl'>
                             <div className='relative flex h-[calc(100vh-200px)] w-full flex-col items-center justify-center rounded-lg border border-purple-500 bg-white shadow-lg'>
@@ -100,19 +107,17 @@ const CreatorDashboard: React.FC = () => {
                         <div className='text-xl text-gray-500'>Select a slide or create a new one.</div>
                     )}
                 </div>
-                <div className='w-80 overflow-y-auto border-l border-gray-200 bg-white p-4'>
-                    {selectedSlide ? (
-                        <ContextualSettingsPanel
-                            slide={selectedSlide}
-                            updateSlide={updateSlide}
-                            activeSelection={activeSelection}
-                            setActiveSelection={setActiveSelection}
-                        />
-                    ) : (
-                        <div className='text-center text-sm text-gray-500'>No slide selected.</div>
-                    )}
-                </div>
             </div>
+
+            {/* Floating Contextual Settings Panel */}
+            {activeSelection.id && selectedSlide && (
+                <ContextualSettingsPanel
+                    slide={selectedSlide}
+                    updateSlide={updateSlide}
+                    activeSelection={activeSelection}
+                    setActiveSelection={setActiveSelection}
+                />
+            )}
         </div>
     );
 };

@@ -5,8 +5,16 @@ import React from 'react';
 import { Icon } from '@/components/creator/icon';
 import { cn } from '@/lib/utils';
 import { Button } from '@/registry/new-york-v4/ui/button';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger
+} from '@/registry/new-york-v4/ui/dropdown-menu';
 import { ScrollArea } from '@/registry/new-york-v4/ui/scroll-area';
 import { NewSlideType, Slide } from '@/types/slide';
+
+import { CheckSquare } from 'lucide-react';
 
 interface SlideListPanelProps {
     slides: Slide[];
@@ -52,10 +60,25 @@ const SlideListPanel: React.FC<SlideListPanelProps> = ({
 
     return (
         <div className='flex h-screen flex-col'>
-            <Button className='mb-4 flex w-full items-center gap-2' onClick={() => onAddSlide('multiple-choice')}>
-                <Icon name='Plus' size={16} /> New slide
-            </Button>
-            <ScrollArea className='h-[80vh] space-y-2'>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button className='mb-4 flex w-full items-center gap-2'>
+                        <Icon name='Plus' size={16} /> New slide
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className='w-52'>
+                    <DropdownMenuItem onClick={() => onAddSlide('multiple-choice')}>
+                        <CheckSquare size={16} className='mr-2' />
+                        Multiple Choice
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => onAddSlide('text-response')}>
+                        <Icon name='CaseSensitive' size={16} className='mr-2' />
+                        Open Ended
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+
+            <div className='h-[80vh] space-y-2 overflow-y-auto'>
                 {slides.map((slide, index) => (
                     <div
                         key={slide.id}
@@ -88,7 +111,7 @@ const SlideListPanel: React.FC<SlideListPanelProps> = ({
                         </Button>
                     </div>
                 ))}
-            </ScrollArea>
+            </div>
         </div>
     );
 };

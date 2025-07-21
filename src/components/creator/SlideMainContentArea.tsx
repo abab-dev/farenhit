@@ -5,6 +5,7 @@ import React from 'react';
 import { Slide } from '@/types/slide';
 
 import { MultipleChoiceCanvas } from './canvas/MultipleChoiceCanvas';
+import { TextResponseCanvas } from './canvas/TextResponseCanvas';
 
 interface SlideMainContentAreaProps {
     slide: Slide;
@@ -23,6 +24,15 @@ const SlideMainContentArea: React.FC<SlideMainContentAreaProps> = ({
         case 'multiple-choice':
             return (
                 <MultipleChoiceCanvas
+                    slide={slide}
+                    updateSlide={updateSlide}
+                    activeSelection={activeSelection}
+                    setActiveSelection={setActiveSelection}
+                />
+            );
+        case 'text-response':
+            return (
+                <TextResponseCanvas
                     slide={slide}
                     updateSlide={updateSlide}
                     activeSelection={activeSelection}

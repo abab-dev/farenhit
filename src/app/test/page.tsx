@@ -81,7 +81,7 @@ const mockSlides: Slide[] = [
     }
 ];
 
-interface SlideEngineProps { }
+interface SlideEngineProps {}
 
 const SlideEngine: React.FC<SlideEngineProps> = () => {
     const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
@@ -255,18 +255,18 @@ const MultipleChoiceSlide: React.FC<{
                                 : 'bg-muted text-muted-foreground border-border hover:border-primary hover:scale-[1.02] hover:shadow-sm',
 
                             submitted &&
-                            selectedOption === index &&
-                            isCorrect &&
-                            'border-green-500 bg-green-100 text-green-800',
+                                selectedOption === index &&
+                                isCorrect &&
+                                'border-green-500 bg-green-100 text-green-800',
                             submitted &&
-                            selectedOption === index &&
-                            !isCorrect &&
-                            'border-red-500 bg-red-100 text-red-800',
+                                selectedOption === index &&
+                                !isCorrect &&
+                                'border-red-500 bg-red-100 text-red-800',
 
                             submitted &&
-                            selectedOption !== index &&
-                            index === slide.correctAnswerIndex &&
-                            'border-green-500 bg-green-50 text-green-700'
+                                selectedOption !== index &&
+                                index === slide.correctAnswerIndex &&
+                                'border-green-500 bg-green-50 text-green-700'
                         )}>
                         {option}
                     </button>

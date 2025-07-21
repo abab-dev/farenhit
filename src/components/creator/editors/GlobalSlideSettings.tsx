@@ -6,11 +6,13 @@ import { Icon } from '@/components/creator/icon';
 import { Button } from '@/registry/new-york-v4/ui/button';
 import { Input } from '@/registry/new-york-v4/ui/input';
 import { Label } from '@/registry/new-york-v4/ui/label';
-import { Slide } from '@/types/slide';
+import { MultipleChoiceSlideType, Slide, TextResponseSlideType } from '@/types/slide';
 
+import { TextResponseSettings } from '../blocks/TextResponseSettings';
 import { BackgroundSettings } from '../settings-blocks/BackgroundSettings';
 import { JoiningInstructionsSettings } from '../settings-blocks/JoiningInstructionsSettings';
 import { TextColorSetting } from '../settings-blocks/TextColorSetting';
+import { MultipleChoiceSettings } from './MultipleChoiceSettings';
 
 interface GlobalSlideSettingsProps {
     slide: Slide;
@@ -35,6 +37,14 @@ const GlobalSlideSettings: React.FC<GlobalSlideSettingsProps> = ({ slide, update
                     onChange={(e) => updateSlide(slide.id, { title: e.target.value })}
                 />
             </div>
+
+            {slide.type === 'multiple-choice' && (
+                <MultipleChoiceSettings slide={slide as MultipleChoiceSlideType} updateSlide={updateSlide} />
+            )}
+            {slide.type === 'text-response' && (
+                <TextResponseSettings slide={slide as TextResponseSlideType} updateSlide={updateSlide} />
+            )}
+
             <BackgroundSettings slide={slide} updateSlide={updateSlide} />
             <TextColorSetting slide={slide} updateSlide={updateSlide} />
             {['multiple-choice', 'text-response'].includes(slide.type) && (

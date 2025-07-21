@@ -7,11 +7,11 @@ import { Button } from '@/registry/new-york-v4/ui/button';
 import { Input } from '@/registry/new-york-v4/ui/input';
 import { Label } from '@/registry/new-york-v4/ui/label';
 import { Textarea } from '@/registry/new-york-v4/ui/textarea';
-import { MultipleChoiceSlideType } from '@/types/slide';
+import { MultipleChoiceSlideType, TextResponseSlideType } from '@/types/slide';
 
 interface QuestionBlockSettingsProps {
-    slide: MultipleChoiceSlideType;
-    updateSlide: (id: string, updates: Partial<MultipleChoiceSlideType>) => void;
+    slide: MultipleChoiceSlideType | TextResponseSlideType;
+    updateSlide: (id: string, updates: Partial<MultipleChoiceSlideType | TextResponseSlideType>) => void;
     onClose: () => void;
 }
 

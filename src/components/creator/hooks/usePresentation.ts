@@ -7,7 +7,8 @@ import {
     MultipleChoiceSlideType,
     MultipleChoiceVisualizationType,
     NewSlideType,
-    Slide
+    Slide,
+    TextResponseSlideType
 } from '@/types/slide';
 
 export const usePresentation = () => {
@@ -95,7 +96,7 @@ export const usePresentation = () => {
                     title: 'New Text Response Question',
                     question: 'Type your question here...',
                     placeholder: 'Type your answer...'
-                };
+                } as TextResponseSlideType;
                 break;
             default:
                 throw new Error(`Unknown slide type: ${type}`);
