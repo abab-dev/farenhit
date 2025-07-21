@@ -52,7 +52,7 @@ const CreatorDashboard: React.FC = () => {
         <div className='flex h-screen w-full flex-col bg-gray-50 text-gray-800'>
             <div className='flex h-16 w-full items-center justify-between border-b border-gray-200 bg-white px-4'>
                 <div className='flex items-center space-x-4'>
-                    <div className='text-lg font-semibold text-purple-700'>MentiClone</div>
+                    <div className='text-lg font-semibold text-purple-700'>Farenhit</div>
                 </div>
                 <div className='flex items-center gap-4'>
                     <Button variant='outline' onClick={handleSavePresentation} className='flex items-center gap-2'>
@@ -78,7 +78,7 @@ const CreatorDashboard: React.FC = () => {
                 <div className='flex flex-grow flex-col items-center justify-center bg-gray-100 p-8'>
                     {selectedSlide ? (
                         <div className='w-full max-w-4xl'>
-                            <div className='relative flex h-[calc(100vh-200px)] w-full flex-col items-center justify-center rounded-lg border border-purple-500 bg-white  shadow-lg'>
+                            <div className='relative flex h-[calc(100vh-200px)] w-full flex-col items-center justify-center rounded-lg border border-purple-500 bg-white shadow-lg'>
                                 <SlideMainContentArea
                                     slide={selectedSlide}
                                     updateSlide={updateSlide}
