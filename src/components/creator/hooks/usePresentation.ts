@@ -21,12 +21,13 @@ export const usePresentation = () => {
             {
                 id: initialSlideId,
                 type: 'multiple-choice',
-                title: 'President of USA',
+                title: 'President Question',
                 question: 'Who is the current President of the USA?',
+                additionalDetails: 'Results will be shown after the poll closes.',
                 options: [
-                    { id: option1Id, text: 'Donald' },
-                    { id: option2Id, text: 'Doland' },
-                    { id: option3Id, text: 'Donald duck' }
+                    { id: option1Id, text: 'Donald', color: DEFAULT_OPTION_COLORS[0] },
+                    { id: option2Id, text: 'Doland', color: DEFAULT_OPTION_COLORS[1] },
+                    { id: option3Id, text: 'Donald duck', color: DEFAULT_OPTION_COLORS[2] }
                 ],
                 correctAnswerIds: [option1Id],
                 selectMultipleOptions: false,
@@ -64,8 +65,9 @@ export const usePresentation = () => {
                 newSlide = {
                     id: newId,
                     type: 'multiple-choice',
-                    title: 'New Multiple Choice Question',
-                    question: 'What is your question?',
+                    title: 'Untitled Question',
+                    question: 'Your Question Here',
+                    additionalDetails: '',
                     options: [
                         { id: optionId1, text: 'Option A', color: DEFAULT_OPTION_COLORS[0] },
                         { id: optionId2, text: 'Option B', color: DEFAULT_OPTION_COLORS[1] }

@@ -1,98 +1,47 @@
-// path: canvas/MultipleChoiceCanvas.tsx
 'use client';
 
 import React from 'react';
 
-import { cn } from '@/lib/utils';
-import { Input } from '@/registry/new-york-v4/ui/input';
 import { MultipleChoiceSlideType } from '@/types/slide';
 
-// path: canvas/MultipleChoiceCanvas.tsx
-
-// path: canvas/MultipleChoiceCanvas.tsx
+import { OptionsBlock } from '../blocks/OptionsBlock';
+import { QuestionBlock } from '../blocks/QuestionBlock';
 
 interface MultipleChoiceCanvasProps {
     slide: MultipleChoiceSlideType;
     updateSlide: (id: string, updates: Partial<MultipleChoiceSlideType>) => void;
+    activeSelection: { type: string; id: string | null };
+    setActiveSelection: (selection: { type: string; id: string | null }) => void;
 }
 
-const MultipleChoiceCanvas: React.FC<MultipleChoiceCanvasProps> = ({ slide, updateSlide }) => {
-    const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        updateSlide(slide.id, { title: e.target.value });
-    };
-
-    const handleQuestionChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        updateSlide(slide.id, { question: e.target.value });
-    };
-
-    const totalVotes = React.useMemo(() => {
-        if (!slide.responses) return 0;
-
-        return Object.values(slide.responses).reduce((sum, count) => sum + count, 0);
-    }, [slide.responses]);
+const MultipleChoiceCanvas: React.FC<MultipleChoiceCanvasProps> = ({
+    slide,
+    updateSlide,
+    activeSelection,
+    setActiveSelection
+}) => {
+    const isQuestionBlockSelected = activeSelection.type === 'question-block' && activeSelection.id === slide.id;
+    const isOptionsBlockSelected = activeSelection.type === 'options-block' && activeSelection.id === slide.id;
 
     return (
         <div
-            className='flex h-full w-full flex-col p-6'
+            className='flex h-full w-full flex-col items-center justify-start p-6 pt-12'
             style={{
                 backgroundColor: slide.backgroundColor || '#ffffff',
                 color: slide.textColor || '#000000'
-            }}>
-            <Input
-                className='mb-4 border-none bg-transparent text-center text-3xl font-bold focus-visible:ring-0'
-                style={{ color: 'inherit' }}
-                value={slide.title}
-                onChange={handleTitleChange}
-                placeholder='Enter slide title...'
+            }}
+            onClick={() => setActiveSelection({ type: 'slide', id: slide.id })}>
+            <QuestionBlock
+                slide={slide}
+                updateSlide={updateSlide}
+                isSelected={isQuestionBlockSelected}
+                onSelect={() => setActiveSelection({ type: 'question-block', id: slide.id })}
             />
-            <Input
-                className='mb-8 border-none bg-transparent text-center text-xl focus-visible:ring-0'
-                style={{ color: 'inherit' }}
-                value={slide.question}
-                onChange={handleQuestionChange}
-                placeholder='Enter your question here...'
+            <OptionsBlock
+                slide={slide}
+                isSelected={isOptionsBlockSelected}
+                onSelect={() => setActiveSelection({ type: 'options-block', id: slide.id })}
             />
-
-            <div className='flex flex-grow items-end justify-center pb-12'>
-                <div
-                    className={cn(
-                        'grid w-full max-w-xl gap-4',
-                        slide.options.length === 2 && 'grid-cols-2',
-                        slide.options.length === 3 && 'grid-cols-3',
-                        slide.options.length > 3 && 'grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
-                    )}>
-                    {slide.options.map((option) => {
-                        const votes = slide.responses?.[option.id] || 0;
-                        const percentage = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
-
-                        return (
-                            <div key={option.id} className='flex flex-col items-center'>
-                                <div
-                                    className='relative flex h-32 w-full items-end justify-center rounded-md'
-                                    style={{ backgroundColor: `${option.color || '#ffffff'}40` }}>
-                                    {slide.visualizationType === 'bars' ? (
-                                        <div
-                                            className='w-3/5 rounded-t-sm transition-all duration-500'
-                                            style={{
-                                                height: `${percentage}%`,
-                                                backgroundColor: option.color || '#663399'
-                                            }}></div>
-                                    ) : (
-                                        slide.showResponsesAsPercentage && (
-                                            <span className='text-3xl font-bold' style={{ color: slide.textColor }}>
-                                                {percentage}%
-                                            </span>
-                                        )
-                                    )}
-                                </div>
-                                <div className='mt-2 w-full truncate text-center text-lg font-medium'>
-                                    {option.text}
-                                </div>
-                            </div>
-                        );
-                    })}
-                </div>
-            </div>
         </div>
     );
 };

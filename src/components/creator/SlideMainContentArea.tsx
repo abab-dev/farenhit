@@ -1,4 +1,3 @@
-// components/creator/SlideMainContentArea.tsx
 'use client';
 
 import React from 'react';
@@ -7,19 +6,30 @@ import { Slide } from '@/types/slide';
 
 import { MultipleChoiceCanvas } from './canvas/MultipleChoiceCanvas';
 
-// components/creator/SlideMainContentArea.tsx
-
 interface SlideMainContentAreaProps {
     slide: Slide;
     updateSlide: (id: string, updates: Partial<Slide>) => void;
+    activeSelection: { type: string; id: string | null };
+    setActiveSelection: (selection: { type: string; id: string | null }) => void;
 }
 
-const SlideMainContentArea: React.FC<SlideMainContentAreaProps> = ({ slide, updateSlide }) => {
+const SlideMainContentArea: React.FC<SlideMainContentAreaProps> = ({
+    slide,
+    updateSlide,
+    activeSelection,
+    setActiveSelection
+}) => {
     switch (slide.type) {
         case 'multiple-choice':
-            return <MultipleChoiceCanvas slide={slide} updateSlide={updateSlide} />;
+            return (
+                <MultipleChoiceCanvas
+                    slide={slide}
+                    updateSlide={updateSlide}
+                    activeSelection={activeSelection}
+                    setActiveSelection={setActiveSelection}
+                />
+            );
         case 'text-content':
-            // Placeholder for other canvas types
             return (
                 <div className='flex h-full w-full flex-col items-center justify-center p-8 text-center'>
                     <h2 className='mb-4 text-4xl font-bold'>{slide.title}</h2>

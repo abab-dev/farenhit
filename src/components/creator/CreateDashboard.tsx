@@ -1,12 +1,14 @@
-import React, { useCallback } from 'react';
+'use client';
+
+import React, { useCallback, useState } from 'react';
 
 import { Icon } from '@/components/creator/icon';
 import { Button } from '@/registry/new-york-v4/ui/button';
 import { Input } from '@/registry/new-york-v4/ui/input';
 
+import { ContextualSettingsPanel } from './ContextualSettingsPanel';
 import { SlideListPanel } from './SlideListPanel';
 import { SlideMainContentArea } from './SlideMainContentArea';
-import { SlideSettingsPanel } from './SlideSettingsPanel';
 import { usePresentation } from './hooks/usePresentation';
 
 const CreatorDashboard: React.FC = () => {
@@ -22,34 +24,35 @@ const CreatorDashboard: React.FC = () => {
     } = usePresentation();
     const selectedSlide = getSelectedSlide();
 
+    const [activeSelection, setActiveSelection] = useState({ type: 'slide', id: selectedSlideId });
+
+    React.useEffect(() => {
+        setActiveSelection({ type: 'slide', id: selectedSlideId });
+    }, [selectedSlideId]);
+
     const handleSavePresentation = useCallback(() => {
         if (slides.length === 0) {
             alert('There are no slides to save.');
 
             return;
         }
-
         const jsonString = JSON.stringify(slides, null, 2);
-
         const blob = new Blob([jsonString], { type: 'application/json' });
-
         const url = URL.createObjectURL(blob);
-
         const a = document.createElement('a');
         a.href = url;
-
+        a.download = 'presentation.json';
         document.body.appendChild(a);
         a.click();
-
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
     }, [slides]);
 
     return (
-        <div className='flex h-screen w-full bg-gray-50 text-gray-800'>
-            <div className='absolute top-0 right-0 left-0 z-10 flex h-16 items-center justify-between border-b border-gray-200 bg-white/80 px-4 backdrop-blur-sm'>
+        <div className='flex h-screen w-full flex-col bg-gray-50 text-gray-800'>
+            <div className='flex h-16 w-full items-center justify-between border-b border-gray-200 bg-white px-4'>
                 <div className='flex items-center space-x-4'>
-                    <div className='text-lg font-semibold text-purple-700'>Farenhit</div>
+                    <div className='text-lg font-semibold text-purple-700'>MentiClone</div>
                 </div>
                 <div className='flex items-center gap-4'>
                     <Button variant='outline' onClick={handleSavePresentation} className='flex items-center gap-2'>
@@ -61,8 +64,7 @@ const CreatorDashboard: React.FC = () => {
                 </div>
             </div>
 
-            <div className='flex flex-grow pt-16'>
-                {' '}
+            <div className='flex flex-grow'>
                 <div className='flex w-60 flex-col border-r border-gray-200 bg-white p-4'>
                     <SlideListPanel
                         slides={slides}
@@ -73,19 +75,24 @@ const CreatorDashboard: React.FC = () => {
                         onReorderSlides={reorderSlides}
                     />
                 </div>
-                <div className='flex flex-grow flex-col items-center justify-center bg-transparent p-8'>
+                <div className='flex flex-grow flex-col items-center justify-center bg-gray-100 p-8'>
                     {selectedSlide ? (
                         <div className='w-full max-w-4xl'>
-                            <div className='relative flex h-[calc(100vh-240px)] w-full flex-col items-center justify-center rounded-lg border border-purple-500 bg-white/90 shadow-lg backdrop-blur-sm'>
-                                <SlideMainContentArea slide={selectedSlide} updateSlide={updateSlide} />
+                            <div className='relative flex h-[calc(100vh-200px)] w-full flex-col items-center justify-center rounded-lg border border-purple-500 bg-white  shadow-lg'>
+                                <SlideMainContentArea
+                                    slide={selectedSlide}
+                                    updateSlide={updateSlide}
+                                    activeSelection={activeSelection}
+                                    setActiveSelection={setActiveSelection}
+                                />
                             </div>
 
-                            <div className='mt-4 rounded-md border border-gray-300 bg-white/80 p-2 backdrop-blur-sm'>
+                            <div className='mt-4 rounded-md border border-gray-300 bg-gray-100 p-2'>
                                 <Input
                                     placeholder='Speaker notes'
                                     value={selectedSlide.speakerNotes || ''}
                                     onChange={(e) => updateSlide(selectedSlide.id, { speakerNotes: e.target.value })}
-                                    className='border-none bg-transparent focus-visible:ring-0'
+                                    className='border-none focus-visible:ring-0'
                                 />
                             </div>
                         </div>
@@ -95,7 +102,12 @@ const CreatorDashboard: React.FC = () => {
                 </div>
                 <div className='w-80 overflow-y-auto border-l border-gray-200 bg-white p-4'>
                     {selectedSlide ? (
-                        <SlideSettingsPanel slide={selectedSlide} updateSlide={updateSlide} />
+                        <ContextualSettingsPanel
+                            slide={selectedSlide}
+                            updateSlide={updateSlide}
+                            activeSelection={activeSelection}
+                            setActiveSelection={setActiveSelection}
+                        />
                     ) : (
                         <div className='text-center text-sm text-gray-500'>No slide selected.</div>
                     )}

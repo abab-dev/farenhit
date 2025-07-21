@@ -12,6 +12,7 @@ interface BaseSlide {
     showQrCode?: boolean;
     mainImageUrl?: string;
     mainImageAltText?: string;
+    additionalDetails?: string;
 }
 
 export type MultipleChoiceVisualizationType = 'bars' | 'donut' | 'pie'; // Assuming these from icons
