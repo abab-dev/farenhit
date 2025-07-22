@@ -6,6 +6,7 @@ import { TextResponseSlideType } from '@/types/slide';
 
 import { QuestionBlock } from '../blocks/QuestionBlock';
 import { Icon } from '../icon';
+import { SlideImageWrapper } from './SlideImageWrapper';
 
 interface TextResponseCanvasProps {
     slide: TextResponseSlideType;
@@ -22,14 +23,8 @@ const TextResponseCanvas: React.FC<TextResponseCanvasProps> = ({
 }) => {
     const isQuestionBlockSelected = activeSelection.type === 'question-block' && activeSelection.id === slide.id;
 
-    return (
-        <div
-            className='flex h-full w-full flex-col items-center justify-start p-6 pt-12'
-            style={{
-                backgroundColor: slide.backgroundColor || '#ffffff',
-                color: slide.textColor || '#000000'
-            }}
-            onClick={() => setActiveSelection({ type: 'slide', id: slide.id })}>
+    const Content = (
+        <div className='flex h-full w-full flex-col items-center justify-start p-6 pt-12'>
             <QuestionBlock
                 slide={slide}
                 updateSlide={updateSlide}
@@ -40,6 +35,18 @@ const TextResponseCanvas: React.FC<TextResponseCanvasProps> = ({
                 <Icon name='MessageSquareQuote' size={48} />
                 <p className='mt-4 text-lg'>Participant responses will appear here live</p>
             </div>
+        </div>
+    );
+
+    return (
+        <div
+            className='h-full w-full'
+            style={{
+                backgroundColor: slide.backgroundColor || '#ffffff',
+                color: slide.textColor || '#000000'
+            }}
+            onClick={() => setActiveSelection({ type: 'slide', id: slide.id })}>
+            <SlideImageWrapper slide={slide}>{Content}</SlideImageWrapper>
         </div>
     );
 };

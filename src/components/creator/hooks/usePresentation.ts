@@ -25,6 +25,8 @@ export const usePresentation = () => {
                 title: 'President Question',
                 question: 'Who is the current President of the USA?',
                 additionalDetails: 'Results will be shown after the poll closes.',
+                mainImageUrl: 'https://images.unsplash.com/photo-1603569282825-a76a44493e8c?w=400&q=80',
+                imageLayout: 'left',
                 options: [
                     { id: option1Id, text: 'Donald', color: DEFAULT_OPTION_COLORS[0] },
                     { id: option2Id, text: 'Doland', color: DEFAULT_OPTION_COLORS[1] },

@@ -13,6 +13,7 @@ interface BaseSlide {
     mainImageUrl?: string;
     mainImageAltText?: string;
     additionalDetails?: string;
+    imageLayout?: string;
 }
 
 export type MultipleChoiceVisualizationType = 'bars' | 'donut' | 'pie'; // Assuming these from icons

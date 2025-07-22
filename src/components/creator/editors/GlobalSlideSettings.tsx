@@ -10,6 +10,7 @@ import { MultipleChoiceSlideType, Slide, TextResponseSlideType } from '@/types/s
 
 import { TextResponseSettings } from '../blocks/TextResponseSettings';
 import { BackgroundSettings } from '../settings-blocks/BackgroundSettings';
+import { ImageSettings } from '../settings-blocks/ImageSettings';
 import { JoiningInstructionsSettings } from '../settings-blocks/JoiningInstructionsSettings';
 import { TextColorSetting } from '../settings-blocks/TextColorSetting';
 import { MultipleChoiceSettings } from './MultipleChoiceSettings';
@@ -38,13 +39,14 @@ const GlobalSlideSettings: React.FC<GlobalSlideSettingsProps> = ({ slide, update
                 />
             </div>
 
-            {slide.type === 'multiple-choice' && (
-                <MultipleChoiceSettings slide={slide as MultipleChoiceSlideType} updateSlide={updateSlide} />
-            )}
-            {slide.type === 'text-response' && (
-                <TextResponseSettings slide={slide as TextResponseSlideType} updateSlide={updateSlide} />
-            )}
+            {/* {slide.type === 'multiple-choice' && ( */}
+            {/*     <MultipleChoiceSettings slide={slide as MultipleChoiceSlideType} updateSlide={updateSlide} /> */}
+            {/* )} */}
+            {/* {slide.type === 'text-response' && ( */}
+            {/*     <TextResponseSettings slide={slide as TextResponseSlideType} updateSlide={updateSlide} /> */}
+            {/* )} */}
 
+            <ImageSettings slide={slide} updateSlide={updateSlide} />
             <BackgroundSettings slide={slide} updateSlide={updateSlide} />
             <TextColorSetting slide={slide} updateSlide={updateSlide} />
             {['multiple-choice', 'text-response'].includes(slide.type) && (
