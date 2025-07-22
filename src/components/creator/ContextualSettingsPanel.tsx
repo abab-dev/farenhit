@@ -28,9 +28,7 @@ const ContextualSettingsPanel: React.FC<ContextualSettingsPanelProps> = ({
     const renderSettings = () => {
         switch (activeSelection.type) {
             case 'question-block':
-                if (slide.type === 'multiple-choice' || slide.type === 'text-response') {
-                    return <QuestionBlockSettings slide={slide} updateSlide={updateSlide} onClose={handleClose} />;
-                }
+                return <QuestionBlockSettings slide={slide} updateSlide={updateSlide} onClose={handleClose} />;
 
                 return null;
             case 'options-block':
