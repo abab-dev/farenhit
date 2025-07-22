@@ -5,7 +5,6 @@ import { useCallback, useState } from 'react';
 import {
     DEFAULT_OPTION_COLORS,
     MultipleChoiceSlideType,
-    MultipleChoiceVisualizationType,
     NewSlideType,
     Slide,
     TextResponseSlideType
@@ -23,10 +22,12 @@ export const usePresentation = () => {
                 id: initialSlideId,
                 type: 'multiple-choice',
                 title: 'President Question',
-                question: 'Who is the current President of the USA?',
-                additionalDetails: 'Results will be shown after the poll closes.',
-                mainImageUrl: '',
-                imageLayout: '',
+                question: {
+                    content: 'Who is the current President of the USA?',
+                    bold: true,
+                    textAlign: 'center'
+                },
+                additionalDetails: { content: 'Results will be shown after the poll closes.', textAlign: 'center' },
                 options: [
                     { id: option1Id, text: 'Donald', color: DEFAULT_OPTION_COLORS[0] },
                     { id: option2Id, text: 'Doland', color: DEFAULT_OPTION_COLORS[1] },
@@ -36,12 +37,7 @@ export const usePresentation = () => {
                 selectMultipleOptions: false,
                 visualizationType: 'bars',
                 showResponsesAsPercentage: true,
-                speakerNotes: '',
-                responses: {
-                    [option1Id]: 10,
-                    [option2Id]: 25,
-                    [option3Id]: 5
-                }
+                speakerNotes: ''
             } as MultipleChoiceSlideType
         ];
     });
@@ -51,7 +47,7 @@ export const usePresentation = () => {
         return slides.find((slide) => slide.id === selectedSlideId);
     }, [slides, selectedSlideId]);
 
-    const addSlide = useCallback((type: NewSlideType | 'image' | 'video') => {
+    const addSlide = useCallback((type: NewSlideType) => {
         let newSlide: Slide;
         const newId = crypto.randomUUID();
 
@@ -63,15 +59,14 @@ export const usePresentation = () => {
                     id: newId,
                     type: 'multiple-choice',
                     title: 'Untitled Question',
-                    question: 'Your Question Here',
+                    question: { content: 'Your Question Here', bold: true, textAlign: 'center' },
                     options: [
                         { id: optionId1, text: 'Option A', color: DEFAULT_OPTION_COLORS[0] },
                         { id: optionId2, text: 'Option B', color: DEFAULT_OPTION_COLORS[1] }
                     ],
                     correctAnswerIds: [],
                     selectMultipleOptions: false,
-                    visualizationType: 'bars',
-                    showResponsesAsPercentage: false
+                    visualizationType: 'bars'
                 } as MultipleChoiceSlideType;
                 break;
             case 'image':
@@ -79,7 +74,7 @@ export const usePresentation = () => {
                     id: newId,
                     type: 'image',
                     title: 'New Image Slide',
-                    question: 'Your Heading Here'
+                    heading: { content: 'Your Heading Here', bold: true, textAlign: 'center' }
                 };
                 break;
             case 'video':
@@ -87,7 +82,8 @@ export const usePresentation = () => {
                     id: newId,
                     type: 'video',
                     title: 'New Video Slide',
-                    question: 'Your Heading Here'
+                    videoUrl: '',
+                    heading: { content: 'Your Heading Here', bold: true, textAlign: 'center' }
                 };
                 break;
             case 'text-response':
@@ -95,7 +91,7 @@ export const usePresentation = () => {
                     id: newId,
                     type: 'text-response',
                     title: 'New Text Response Question',
-                    question: 'Type your question here...',
+                    question: { content: 'Type your question here...', bold: true, textAlign: 'center' },
                     placeholder: 'Type your answer...'
                 } as TextResponseSlideType;
                 break;

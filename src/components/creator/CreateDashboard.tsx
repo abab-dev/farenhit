@@ -24,11 +24,12 @@ const CreatorDashboard: React.FC = () => {
     } = usePresentation();
     const selectedSlide = getSelectedSlide();
 
-    const [activeSelection, setActiveSelection] = useState({ type: 'slide', id: selectedSlideId });
+    // The active selection now includes an optional fieldKey to specify which element is selected
+    const [activeSelection, setActiveSelection] = useState({ type: 'slide', id: selectedSlideId, fieldKey: null });
     const [showSettingsPanel, setShowSettingsPanel] = useState(!!selectedSlide);
 
     React.useEffect(() => {
-        setActiveSelection({ type: 'slide', id: selectedSlideId });
+        setActiveSelection({ type: 'slide', id: selectedSlideId, fieldKey: null });
         setShowSettingsPanel(!!selectedSlide);
     }, [selectedSlideId]);
 

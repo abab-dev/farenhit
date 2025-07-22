@@ -5,14 +5,13 @@ import React from 'react';
 import { MultipleChoiceSlideType, Slide } from '@/types/slide';
 
 import { OptionsBlockSettings } from './blocks/OptionsBlockSettings';
-import { QuestionBlockSettings } from './blocks/QuestionBlockSettings';
 import { GlobalSlideSettings } from './editors/GlobalSlideSettings';
 
 interface ContextualSettingsPanelProps {
     slide: Slide;
     updateSlide: (id: string, updates: Partial<Slide>) => void;
-    activeSelection: { type: string; id: string | null };
-    setActiveSelection: (selection: { type: string; id: string | null }) => void;
+    activeSelection: { type: string; id: string | null; fieldKey?: string | null };
+    setActiveSelection: (selection: { type: string; id: string | null; fieldKey?: string | null }) => void;
 }
 
 const ContextualSettingsPanel: React.FC<ContextualSettingsPanelProps> = ({
@@ -23,14 +22,14 @@ const ContextualSettingsPanel: React.FC<ContextualSettingsPanelProps> = ({
 }) => {
     if (!activeSelection.id || !slide) return null;
 
-    const handleClose = () => setActiveSelection({ type: '', id: null });
+    const handleClose = () => setActiveSelection({ type: '', id: null, fieldKey: null });
 
     const renderSettings = () => {
         switch (activeSelection.type) {
-            case 'question-block':
-                return <QuestionBlockSettings slide={slide} updateSlide={updateSlide} onClose={handleClose} />;
-
-                return null;
+            // We no longer have a specific settings panel for the question block,
+            // as styling is handled by the floating toolbar.
+            // You could add a 'text-line-block' case here if you needed
+            // settings like text alignment, etc.
             case 'options-block':
                 return (
                     <OptionsBlockSettings
@@ -40,6 +39,7 @@ const ContextualSettingsPanel: React.FC<ContextualSettingsPanelProps> = ({
                     />
                 );
             case 'slide':
+            case 'text-line-block': // Selecting a text block also shows global settings
             default:
                 return <GlobalSlideSettings slide={slide} updateSlide={updateSlide} onClose={handleClose} />;
         }

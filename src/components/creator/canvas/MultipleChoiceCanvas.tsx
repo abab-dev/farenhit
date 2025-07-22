@@ -5,14 +5,14 @@ import React from 'react';
 import { MultipleChoiceSlideType } from '@/types/slide';
 
 import { OptionsBlock } from '../blocks/OptionsBlock';
-import { QuestionBlock } from '../blocks/QuestionBlock';
+import { TextLineBlock } from '../blocks/TextLineBlock';
 import { SlideImageWrapper } from './SlideImageWrapper';
 
 interface MultipleChoiceCanvasProps {
     slide: MultipleChoiceSlideType;
     updateSlide: (id: string, updates: Partial<MultipleChoiceSlideType>) => void;
-    activeSelection: { type: string; id: string | null };
-    setActiveSelection: (selection: { type: string; id: string | null }) => void;
+    activeSelection: { type: string; id: string | null; fieldKey?: string | null };
+    setActiveSelection: (selection: { type: string; id: string | null; fieldKey?: string | null }) => void;
 }
 
 const MultipleChoiceCanvas: React.FC<MultipleChoiceCanvasProps> = ({
@@ -21,16 +21,23 @@ const MultipleChoiceCanvas: React.FC<MultipleChoiceCanvasProps> = ({
     activeSelection,
     setActiveSelection
 }) => {
-    const isQuestionBlockSelected = activeSelection.type === 'question-block' && activeSelection.id === slide.id;
+    const isQuestionSelected =
+        activeSelection.type === 'text-line-block' &&
+        activeSelection.id === slide.id &&
+        activeSelection.fieldKey === 'question';
     const isOptionsBlockSelected = activeSelection.type === 'options-block' && activeSelection.id === slide.id;
 
     const Content = (
-        <div className='flex h-full w-full flex-col items-center justify-start p-6 pt-12'>
-            <QuestionBlock
+        <div className='flex h-full w-full flex-col items-center justify-start gap-4 p-6 pt-12'>
+            <TextLineBlock
                 slide={slide}
+                value={slide.question}
+                fieldKey='question'
                 updateSlide={updateSlide}
-                isSelected={isQuestionBlockSelected}
-                onSelect={() => setActiveSelection({ type: 'question-block', id: slide.id })}
+                isSelected={isQuestionSelected}
+                onSelect={() => setActiveSelection({ type: 'text-line-block', id: slide.id, fieldKey: 'question' })}
+                placeholder='Your Question...'
+                className='!text-2xl'
             />
             <OptionsBlock
                 slide={slide}
@@ -47,7 +54,7 @@ const MultipleChoiceCanvas: React.FC<MultipleChoiceCanvasProps> = ({
                 backgroundColor: slide.backgroundColor || '#ffffff',
                 color: slide.textColor || '#000000'
             }}
-            onClick={() => setActiveSelection({ type: 'slide', id: slide.id })}>
+            onClick={() => setActiveSelection({ type: 'slide', id: slide.id, fieldKey: null })}>
             <SlideImageWrapper slide={slide}>{Content}</SlideImageWrapper>
         </div>
     );
