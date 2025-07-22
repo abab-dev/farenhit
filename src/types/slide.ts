@@ -1,5 +1,3 @@
-// types/slide.ts
-
 interface BaseSlide {
     id: string;
     type: string;
@@ -16,7 +14,7 @@ interface BaseSlide {
     imageLayout?: string;
 }
 
-export type MultipleChoiceVisualizationType = 'bars' | 'donut' | 'pie'; // Assuming these from icons
+export type MultipleChoiceVisualizationType = 'bars' | 'donut' | 'pie';
 
 export interface MultipleChoiceSlideType extends BaseSlide {
     type: 'multiple-choice';
@@ -26,10 +24,9 @@ export interface MultipleChoiceSlideType extends BaseSlide {
     selectMultipleOptions?: boolean;
     visualizationType: MultipleChoiceVisualizationType;
     showResponsesAsPercentage?: boolean;
-    responses?: { [optionId: string]: number }; // ADD THIS LINE
+    responses?: { [optionId: string]: number };
 }
 
-// Placeholder for other slide types for future expansion
 export interface TextContentSlideType extends BaseSlide {
     type: 'text-content';
     content: string;
@@ -42,12 +39,12 @@ export interface TextResponseSlideType extends BaseSlide {
 }
 
 export interface ImageContentSlideType extends BaseSlide {
-    type: 'image-content';
+    type: 'image';
     caption?: string;
 }
 
 export interface VideoContentSlideType extends BaseSlide {
-    type: 'video-content';
+    type: 'video';
     videoUrl: string;
     videoLabel?: string;
     textBelowVideo?: string;
@@ -68,12 +65,4 @@ export type Slide =
 
 export type NewSlideType = Slide['type'];
 
-// Mocks for colors and default settings
-export const DEFAULT_OPTION_COLORS = [
-    '#663399', // purple
-    '#22C55E', // green
-    '#EF4444', // red
-    '#3B82F6', // blue
-    '#F59E0B', // yellow
-    '#EC4899' // pink
-];
+export const DEFAULT_OPTION_COLORS = ['#663399', '#22C55E', '#EF4444', '#3B82F6', '#F59E0B', '#EC4899'];
