@@ -11,16 +11,15 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger
 } from '@/registry/new-york-v4/ui/dropdown-menu';
-import { ScrollArea } from '@/registry/new-york-v4/ui/scroll-area';
 import { NewSlideType, Slide } from '@/types/slide';
 
-import { CheckSquare, Image as ImageIcon, Video as VideoIcon } from 'lucide-react';
+import { CheckSquare, FileText, Image as ImageIcon, Video as VideoIcon } from 'lucide-react';
 
 interface SlideListPanelProps {
     slides: Slide[];
     selectedSlideId: string | null;
     onSelectSlide: (id: string) => void;
-    onAddSlide: (type: NewSlideType | 'image' | 'video') => void;
+    onAddSlide: (type: NewSlideType) => void;
     onDeleteSlide: (id: string) => void;
     onReorderSlides: (oldIndex: number, newIndex: number) => void;
 }
@@ -33,7 +32,6 @@ const SlideListPanel: React.FC<SlideListPanelProps> = ({
     onDeleteSlide,
     onReorderSlides
 }) => {
-    // Basic drag and drop logic
     const dragItem = React.useRef<number | null>(null);
     const dragOverItem = React.useRef<number | null>(null);
 
@@ -75,6 +73,10 @@ const SlideListPanel: React.FC<SlideListPanelProps> = ({
                         <Icon name='CaseSensitive' size={16} className='mr-2' />
                         Open Ended
                     </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => onAddSlide('text-content')}>
+                        <FileText size={16} className='mr-2' />
+                        Content
+                    </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => onAddSlide('image')}>
                         <ImageIcon size={16} className='mr-2' />
                         Image
@@ -112,7 +114,7 @@ const SlideListPanel: React.FC<SlideListPanelProps> = ({
                             size='sm'
                             className='h-auto flex-shrink-0 p-1 opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100'
                             onClick={(e) => {
-                                e.stopPropagation(); // Prevent selecting slide
+                                e.stopPropagation();
                                 onDeleteSlide(slide.id);
                             }}>
                             <Icon name='Trash2' size={16} className='text-red-500' />

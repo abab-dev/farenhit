@@ -1,3 +1,5 @@
+import { JSONContent } from '@tiptap/react';
+
 export interface TextLineData {
     content: string;
     bold?: boolean;
@@ -51,8 +53,18 @@ export interface VideoContentSlideType extends BaseSlide {
     videoUrl: string;
 }
 
-export type Slide = MultipleChoiceSlideType | TextResponseSlideType | ImageContentSlideType | VideoContentSlideType;
+export interface TextContentSlideType extends BaseSlide {
+    type: 'text-content';
+    content: JSONContent;
+}
 
-export type NewSlideType = 'multiple-choice' | 'text-response' | 'image' | 'video';
+export type Slide =
+    | MultipleChoiceSlideType
+    | TextResponseSlideType
+    | ImageContentSlideType
+    | VideoContentSlideType
+    | TextContentSlideType;
+
+export type NewSlideType = 'multiple-choice' | 'text-response' | 'image' | 'video' | 'text-content'; // And here
 
 export const DEFAULT_OPTION_COLORS = ['#663399', '#22C55E', '#EF4444', '#3B82F6', '#F59E0B', '#EC4899'];

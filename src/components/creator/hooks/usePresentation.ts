@@ -1,55 +1,93 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import {
     DEFAULT_OPTION_COLORS,
     MultipleChoiceSlideType,
     NewSlideType,
     Slide,
+    TextContentSlideType,
     TextResponseSlideType
 } from '@/types/slide';
 
+const LOCAL_STORAGE_KEY = 'farenhit-presentation-data';
+
 export const usePresentation = () => {
-    const [slides, setSlides] = useState<Slide[]>(() => {
+    const [slides, setSlides] = useState<Slide[] | null>(null);
+    const [selectedSlideId, setSelectedSlideId] = useState<string | null>(null);
+
+    // Load from localStorage only on client
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+
+        try {
+            const savedData = localStorage.getItem(LOCAL_STORAGE_KEY);
+            if (savedData) {
+                const parsedSlides = JSON.parse(savedData);
+                if (Array.isArray(parsedSlides) && parsedSlides.length > 0) {
+                    setSlides(parsedSlides);
+                    setSelectedSlideId(parsedSlides[0].id);
+
+                    return;
+                }
+            }
+        } catch (error) {
+            console.error('Failed to load or parse slides from localStorage', error);
+        }
+
+        // Fallback to default slide
         const initialSlideId = crypto.randomUUID();
         const option1Id = crypto.randomUUID();
         const option2Id = crypto.randomUUID();
         const option3Id = crypto.randomUUID();
 
-        return [
-            {
-                id: initialSlideId,
-                type: 'multiple-choice',
-                title: 'President Question',
-                question: {
-                    content: 'Who is the current President of the USA?',
-                    bold: true,
-                    textAlign: 'center'
-                },
-                additionalDetails: { content: 'Results will be shown after the poll closes.', textAlign: 'center' },
-                options: [
-                    { id: option1Id, text: 'Donald', color: DEFAULT_OPTION_COLORS[0] },
-                    { id: option2Id, text: 'Doland', color: DEFAULT_OPTION_COLORS[1] },
-                    { id: option3Id, text: 'Donald duck', color: DEFAULT_OPTION_COLORS[2] }
-                ],
-                correctAnswerIds: [option1Id],
-                selectMultipleOptions: false,
-                visualizationType: 'bars',
-                showResponsesAsPercentage: true,
-                speakerNotes: ''
-            } as MultipleChoiceSlideType
-        ];
-    });
-    const [selectedSlideId, setSelectedSlideId] = useState<string | null>(slides[0]?.id || null);
+        const defaultSlide: MultipleChoiceSlideType = {
+            id: initialSlideId,
+            type: 'multiple-choice',
+            title: 'President Question',
+            question: {
+                content: 'Who is the current President of the USA?',
+                bold: true,
+                textAlign: 'center'
+            },
+            additionalDetails: {
+                content: 'Results will be shown after the poll closes.',
+                textAlign: 'center'
+            },
+            options: [
+                { id: option1Id, text: 'Donald', color: DEFAULT_OPTION_COLORS[0] },
+                { id: option2Id, text: 'Doland', color: DEFAULT_OPTION_COLORS[1] },
+                { id: option3Id, text: 'Donald duck', color: DEFAULT_OPTION_COLORS[2] }
+            ],
+            correctAnswerIds: [option1Id],
+            selectMultipleOptions: false,
+            visualizationType: 'bars',
+            showResponsesAsPercentage: true,
+            speakerNotes: ''
+        };
+
+        setSlides([defaultSlide]);
+        setSelectedSlideId(initialSlideId);
+    }, []);
+
+    useEffect(() => {
+        if (!slides) return;
+
+        try {
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(slides));
+        } catch (error) {
+            console.error('Failed to save slides to localStorage', error);
+        }
+    }, [slides]);
 
     const getSelectedSlide = useCallback(() => {
-        return slides.find((slide) => slide.id === selectedSlideId);
+        return slides?.find((slide) => slide.id === selectedSlideId);
     }, [slides, selectedSlideId]);
 
     const addSlide = useCallback((type: NewSlideType) => {
-        let newSlide: Slide;
         const newId = crypto.randomUUID();
+        let newSlide: Slide;
 
         switch (type) {
             case 'multiple-choice':
@@ -95,37 +133,49 @@ export const usePresentation = () => {
                     placeholder: 'Type your answer...'
                 } as TextResponseSlideType;
                 break;
+            case 'text-content':
+                newSlide = {
+                    id: newId,
+                    type: 'text-content',
+                    title: 'New Text Slide',
+                    content: {
+                        type: 'doc',
+                        content: [
+                            {
+                                type: 'heading',
+                                attrs: { level: 1 },
+                                content: [{ type: 'text', text: 'Your Heading Here' }]
+                            },
+                            {
+                                type: 'paragraph',
+                                content: [{ type: 'text', text: 'Your paragraph content goes here.' }]
+                            }
+                        ]
+                    }
+                } as TextContentSlideType;
+                break;
             default:
                 throw new Error(`Unknown slide type: ${type}`);
         }
 
-        setSlides((prevSlides) => [...prevSlides, newSlide]);
+        setSlides((prev) => (prev ? [...prev, newSlide] : [newSlide]));
         setSelectedSlideId(newId);
     }, []);
 
     const updateSlide = useCallback((id: string, updates: Partial<Slide>) => {
-        setSlides((prevSlides) => prevSlides.map((slide) => (slide.id === id ? { ...slide, ...updates } : slide)));
+        setSlides((prevSlides) =>
+            prevSlides ? prevSlides.map((slide) => (slide.id === id ? { ...slide, ...updates } : slide)) : []
+        );
     }, []);
 
-    const deleteSlide = useCallback(
-        (id: string) => {
-            setSlides((prevSlides) => {
-                const updatedSlides = prevSlides.filter((slide) => slide.id !== id);
-                if (selectedSlideId === id && updatedSlides.length > 0) {
-                    setSelectedSlideId(updatedSlides[0].id);
-                } else if (updatedSlides.length === 0) {
-                    setSelectedSlideId(null);
-                }
-
-                return updatedSlides;
-            });
-        },
-        [selectedSlideId]
-    );
+    const deleteSlide = useCallback((id: string) => {
+        setSlides((prevSlides) => prevSlides?.filter((slide) => slide.id !== id) || []);
+    }, []);
 
     const reorderSlides = useCallback((oldIndex: number, newIndex: number) => {
         setSlides((prevSlides) => {
-            const newSlides = Array.from(prevSlides);
+            if (!prevSlides) return [];
+            const newSlides = [...prevSlides];
             const [movedSlide] = newSlides.splice(oldIndex, 1);
             newSlides.splice(newIndex, 0, movedSlide);
 
@@ -134,7 +184,7 @@ export const usePresentation = () => {
     }, []);
 
     return {
-        slides,
+        slides: slides || [],
         selectedSlideId,
         setSelectedSlideId,
         getSelectedSlide,
