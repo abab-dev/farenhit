@@ -9,9 +9,9 @@ import { Label } from '@/registry/new-york-v4/ui/label';
 import { Slide } from '@/types/slide';
 
 import { BackgroundSettings } from '../settings-blocks/BackgroundSettings';
+import { ImageSettings } from '../settings-blocks/ImageSettings';
 import { JoiningInstructionsSettings } from '../settings-blocks/JoiningInstructionsSettings';
 import { TextColorSetting } from '../settings-blocks/TextColorSetting';
-import { ImageSlideSettings } from './ImageSlideSettings';
 import { VideoSlideSettings } from './VideoSlideSettings';
 
 interface GlobalSlideSettingsProps {
@@ -21,6 +21,8 @@ interface GlobalSlideSettingsProps {
 }
 
 const GlobalSlideSettings: React.FC<GlobalSlideSettingsProps> = ({ slide, updateSlide, onClose }) => {
+    const supportsImage = ['multiple-choice', 'text-response', 'image', 'video'].includes(slide.type);
+
     return (
         <div className='space-y-6'>
             <div className='flex items-center justify-between'>
@@ -38,10 +40,11 @@ const GlobalSlideSettings: React.FC<GlobalSlideSettingsProps> = ({ slide, update
                 />
             </div>
 
-            {slide.type === 'image' && <ImageSlideSettings slide={slide} updateSlide={updateSlide} />}
             {slide.type === 'video' && (
                 <VideoSlideSettings slide={slide as Slide & { videoUrl?: string }} updateSlide={updateSlide} />
             )}
+
+            {supportsImage && <ImageSettings slide={slide} updateSlide={updateSlide} />}
 
             <BackgroundSettings slide={slide} updateSlide={updateSlide} />
             <TextColorSetting slide={slide} updateSlide={updateSlide} />
