@@ -42,13 +42,7 @@ export const usePresentation = () => {
                     [option2Id]: 25,
                     [option3Id]: 5
                 }
-            } as MultipleChoiceSlideType,
-            {
-                id: crypto.randomUUID(),
-                type: 'text-content',
-                title: 'Another Slide Example',
-                content: 'This is a simple text content slide for demonstration.'
-            }
+            } as MultipleChoiceSlideType
         ];
     });
     const [selectedSlideId, setSelectedSlideId] = useState<string | null>(slides[0]?.id || null);
@@ -57,7 +51,7 @@ export const usePresentation = () => {
         return slides.find((slide) => slide.id === selectedSlideId);
     }, [slides, selectedSlideId]);
 
-    const addSlide = useCallback((type: NewSlideType) => {
+    const addSlide = useCallback((type: NewSlideType | 'image' | 'video') => {
         let newSlide: Slide;
         const newId = crypto.randomUUID();
 
@@ -70,7 +64,6 @@ export const usePresentation = () => {
                     type: 'multiple-choice',
                     title: 'Untitled Question',
                     question: 'Your Question Here',
-                    additionalDetails: '',
                     options: [
                         { id: optionId1, text: 'Option A', color: DEFAULT_OPTION_COLORS[0] },
                         { id: optionId2, text: 'Option B', color: DEFAULT_OPTION_COLORS[1] }
@@ -78,17 +71,23 @@ export const usePresentation = () => {
                     correctAnswerIds: [],
                     selectMultipleOptions: false,
                     visualizationType: 'bars',
-                    showResponsesAsPercentage: false,
-                    speakerNotes: '',
-                    responses: {}
+                    showResponsesAsPercentage: false
                 } as MultipleChoiceSlideType;
                 break;
-            case 'text-content':
+            case 'image':
                 newSlide = {
                     id: newId,
-                    type: 'text-content',
-                    title: 'New Content Slide',
-                    content: 'Write your content here.'
+                    type: 'image',
+                    title: 'New Image Slide',
+                    question: 'Your Heading Here'
+                };
+                break;
+            case 'video':
+                newSlide = {
+                    id: newId,
+                    type: 'video',
+                    title: 'New Video Slide',
+                    question: 'Your Heading Here'
                 };
                 break;
             case 'text-response':

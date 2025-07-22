@@ -14,13 +14,13 @@ import {
 import { ScrollArea } from '@/registry/new-york-v4/ui/scroll-area';
 import { NewSlideType, Slide } from '@/types/slide';
 
-import { CheckSquare } from 'lucide-react';
+import { CheckSquare, Image as ImageIcon, Video as VideoIcon } from 'lucide-react';
 
 interface SlideListPanelProps {
     slides: Slide[];
     selectedSlideId: string | null;
     onSelectSlide: (id: string) => void;
-    onAddSlide: (type: NewSlideType) => void;
+    onAddSlide: (type: NewSlideType | 'image' | 'video') => void;
     onDeleteSlide: (id: string) => void;
     onReorderSlides: (oldIndex: number, newIndex: number) => void;
 }
@@ -74,6 +74,14 @@ const SlideListPanel: React.FC<SlideListPanelProps> = ({
                     <DropdownMenuItem onClick={() => onAddSlide('text-response')}>
                         <Icon name='CaseSensitive' size={16} className='mr-2' />
                         Open Ended
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => onAddSlide('image')}>
+                        <ImageIcon size={16} className='mr-2' />
+                        Image
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => onAddSlide('video')}>
+                        <VideoIcon size={16} className='mr-2' />
+                        Video
                     </DropdownMenuItem>
                 </DropdownMenuContent>
             </DropdownMenu>

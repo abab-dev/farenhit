@@ -4,8 +4,10 @@ import React from 'react';
 
 import { Slide } from '@/types/slide';
 
+import { ImageCanvas } from './canvas/ImageCanvas';
 import { MultipleChoiceCanvas } from './canvas/MultipleChoiceCanvas';
 import { TextResponseCanvas } from './canvas/TextResponseCanvas';
+import { VideoCanvas } from './canvas/VideoCanvas';
 
 interface SlideMainContentAreaProps {
     slide: Slide;
@@ -39,13 +41,25 @@ const SlideMainContentArea: React.FC<SlideMainContentAreaProps> = ({
                     setActiveSelection={setActiveSelection}
                 />
             );
-        case 'text-content':
+        case 'image':
             return (
-                <div className='flex h-full w-full flex-col items-center justify-center p-8 text-center'>
-                    <h2 className='mb-4 text-4xl font-bold'>{slide.title}</h2>
-                    <p className='text-xl text-gray-600'>This is a content slide.</p>
-                </div>
+                <ImageCanvas
+                    slide={slide}
+                    updateSlide={updateSlide}
+                    activeSelection={activeSelection}
+                    setActiveSelection={setActiveSelection}
+                />
             );
+        case 'video':
+            return (
+                <VideoCanvas
+                    slide={slide}
+                    updateSlide={updateSlide}
+                    activeSelection={activeSelection}
+                    setActiveSelection={setActiveSelection}
+                />
+            );
+
         default:
             return (
                 <div className='flex h-full w-full flex-col items-center justify-center p-8 text-center text-gray-500'>
