@@ -5,7 +5,7 @@ import React from 'react';
 import { VideoContentSlideType } from '@/types/slide';
 
 import { TextLineBlock } from '../blocks/TextLineBlock';
-import { SlideImageWrapper } from './SlideImageWrapper';
+import { CanvasWrapper } from './CanvasWrapper';
 
 interface VideoCanvasProps {
     slide: VideoContentSlideType;
@@ -43,47 +43,39 @@ const VideoCanvas: React.FC<VideoCanvasProps> = ({ slide, updateSlide, activeSel
 
     const videoEmbedUrl = getYouTubeEmbedUrl(slide.videoUrl || '');
 
-    const Content = (
-        <div className='flex h-full w-full flex-col items-center justify-start p-6 pt-12'>
-            {slide.heading && (
-                <TextLineBlock
-                    slide={slide}
-                    value={slide.heading}
-                    fieldKey='heading'
-                    updateSlide={updateSlide}
-                    isSelected={isHeadingSelected}
-                    onSelect={() => setActiveSelection({ type: 'text-line-block', id: slide.id, fieldKey: 'heading' })}
-                    placeholder='Your Heading...'
-                    className='!text-2xl'
-                />
-            )}
-            {videoEmbedUrl ? (
-                <div className='mt-8 aspect-video w-full max-w-2xl'>
-                    <iframe
-                        className='h-full w-full rounded-lg'
-                        src={videoEmbedUrl}
-                        title='YouTube video player'
-                        allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture'
-                        allowFullScreen></iframe>
-                </div>
-            ) : (
-                <div className='mt-8 flex h-48 w-full max-w-2xl items-center justify-center rounded-lg border-2 border-dashed bg-gray-100 text-gray-400'>
-                    <p>Enter a valid YouTube URL in settings</p>
-                </div>
-            )}
-        </div>
-    );
-
     return (
-        <div
-            className='h-full w-full'
-            style={{
-                backgroundColor: slide.backgroundColor || '#ffffff',
-                color: slide.textColor || '#000000'
-            }}
-            onClick={() => setActiveSelection({ type: 'slide', id: slide.id, fieldKey: null })}>
-            <SlideImageWrapper slide={slide}>{Content}</SlideImageWrapper>
-        </div>
+        <CanvasWrapper slide={slide} setActiveSelection={setActiveSelection}>
+            <div className='flex h-full w-full flex-col items-center justify-start p-6 pt-12'>
+                {slide.heading && (
+                    <TextLineBlock
+                        slide={slide}
+                        value={slide.heading}
+                        fieldKey='heading'
+                        updateSlide={updateSlide}
+                        isSelected={isHeadingSelected}
+                        onSelect={() =>
+                            setActiveSelection({ type: 'text-line-block', id: slide.id, fieldKey: 'heading' })
+                        }
+                        placeholder='Your Heading...'
+                        className='!text-2xl'
+                    />
+                )}
+                {videoEmbedUrl ? (
+                    <div className='mt-8 aspect-video w-full max-w-2xl'>
+                        <iframe
+                            className='h-full w-full rounded-lg'
+                            src={videoEmbedUrl}
+                            title='YouTube video player'
+                            allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture'
+                            allowFullScreen></iframe>
+                    </div>
+                ) : (
+                    <div className='mt-8 flex h-48 w-full max-w-2xl items-center justify-center rounded-lg border-2 border-dashed bg-gray-100 text-gray-400'>
+                        <p>Enter a valid YouTube URL in settings</p>
+                    </div>
+                )}
+            </div>
+        </CanvasWrapper>
     );
 };
 

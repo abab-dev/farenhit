@@ -5,7 +5,7 @@ import React from 'react';
 import { ImageContentSlideType } from '@/types/slide';
 
 import { TextLineBlock } from '../blocks/TextLineBlock';
-import { SlideImageWrapper } from './SlideImageWrapper';
+import { CanvasWrapper } from './CanvasWrapper';
 
 interface ImageCanvasProps {
     slide: ImageContentSlideType;
@@ -20,33 +20,25 @@ const ImageCanvas: React.FC<ImageCanvasProps> = ({ slide, updateSlide, activeSel
         activeSelection.id === slide.id &&
         activeSelection.fieldKey === 'heading';
 
-    const Content = (
-        <div className='flex h-full w-full flex-col items-center justify-start p-6 pt-12'>
-            {slide.heading && (
-                <TextLineBlock
-                    slide={slide}
-                    value={slide.heading}
-                    fieldKey='heading'
-                    updateSlide={updateSlide}
-                    isSelected={isHeadingSelected}
-                    onSelect={() => setActiveSelection({ type: 'text-line-block', id: slide.id, fieldKey: 'heading' })}
-                    placeholder='Your Heading...'
-                    className='!text-2xl'
-                />
-            )}
-        </div>
-    );
-
     return (
-        <div
-            className='h-full w-full'
-            style={{
-                backgroundColor: slide.backgroundColor || '#ffffff',
-                color: slide.textColor || '#000000'
-            }}
-            onClick={() => setActiveSelection({ type: 'slide', id: slide.id, fieldKey: null })}>
-            <SlideImageWrapper slide={slide}>{Content}</SlideImageWrapper>
-        </div>
+        <CanvasWrapper slide={slide} setActiveSelection={setActiveSelection}>
+            <div className='flex h-full w-full flex-col items-center justify-start p-6 pt-12'>
+                {slide.heading && (
+                    <TextLineBlock
+                        slide={slide}
+                        value={slide.heading}
+                        fieldKey='heading'
+                        updateSlide={updateSlide}
+                        isSelected={isHeadingSelected}
+                        onSelect={() =>
+                            setActiveSelection({ type: 'text-line-block', id: slide.id, fieldKey: 'heading' })
+                        }
+                        placeholder='Your Heading...'
+                        className='!text-2xl'
+                    />
+                )}
+            </div>
+        </CanvasWrapper>
     );
 };
 
