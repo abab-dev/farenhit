@@ -2,9 +2,10 @@
 
 import React from 'react';
 
-import { MultipleChoiceSlideType, Slide } from '@/types/slide';
+import { MultipleChoiceSlideType, Slide, TextResponseSlideType } from '@/types/slide';
 
 import { OptionsBlockSettings } from './blocks/OptionsBlockSettings';
+import { TextResponseSettings } from './blocks/TextResponseSettings';
 import { GlobalSlideSettings } from './editors/GlobalSlideSettings';
 
 interface ContextualSettingsPanelProps {
@@ -25,24 +26,40 @@ const ContextualSettingsPanel: React.FC<ContextualSettingsPanelProps> = ({
     const handleClose = () => setActiveSelection({ type: '', id: null, fieldKey: null });
 
     const renderSettings = () => {
+        if (
+            activeSelection.type === 'text-line-block' &&
+            activeSelection.fieldKey === 'question' &&
+            slide.type === 'text-response'
+        ) {
+            return (
+                <TextResponseSettings
+                    slide={slide as TextResponseSlideType}
+                    updateSlide={updateSlide}
+                    onClose={handleClose}
+                />
+            );
+        }
+
         switch (activeSelection.type) {
-            // We no longer have a specific settings panel for the question block,
-            // as styling is handled by the floating toolbar.
-            // You could add a 'text-line-block' case here if you needed
-            // settings like text alignment, etc.
             case 'options-block':
-                return (
-                    <OptionsBlockSettings
-                        slide={slide as MultipleChoiceSlideType}
-                        updateSlide={updateSlide}
-                        onClose={handleClose}
-                    />
-                );
+                if (slide.type === 'multiple-choice') {
+                    return (
+                        <OptionsBlockSettings
+                            slide={slide as MultipleChoiceSlideType}
+                            updateSlide={updateSlide}
+                            onClose={handleClose}
+                        />
+                    );
+                }
+                break;
+
             case 'slide':
-            case 'text-line-block': // Selecting a text block also shows global settings
+            case 'text-line-block':
             default:
                 return <GlobalSlideSettings slide={slide} updateSlide={updateSlide} onClose={handleClose} />;
         }
+
+        return <GlobalSlideSettings slide={slide} updateSlide={updateSlide} onClose={handleClose} />;
     };
 
     return (

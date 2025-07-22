@@ -2,24 +2,47 @@
 
 import React from 'react';
 
+import { Icon } from '@/components/creator/icon';
+import { Button } from '@/registry/new-york-v4/ui/button';
 import { Input } from '@/registry/new-york-v4/ui/input';
 import { Label } from '@/registry/new-york-v4/ui/label';
+import { Textarea } from '@/registry/new-york-v4/ui/textarea';
 import { TextResponseSlideType } from '@/types/slide';
 
 interface TextResponseSettingsProps {
     slide: TextResponseSlideType;
     updateSlide: (id: string, updates: Partial<TextResponseSlideType>) => void;
+    onClose: () => void;
 }
 
-const TextResponseSettings: React.FC<TextResponseSettingsProps> = ({ slide, updateSlide }) => {
+const TextResponseSettings: React.FC<TextResponseSettingsProps> = ({ slide, updateSlide, onClose }) => {
     return (
-        <div className='space-y-4 border-b pb-4'>
-            <h4 className='text-lg font-medium text-gray-700'>Response Settings</h4>
+        <div className='space-y-6'>
+            <div className='flex items-center justify-between'>
+                <h3 className='text-xl font-semibold text-gray-800'>Question Settings</h3>
+                <Button variant='ghost' size='icon' onClick={onClose}>
+                    <Icon name='X' size={16} />
+                </Button>
+            </div>
+            <div className='space-y-2'>
+                <Label htmlFor='question-content'>Your question</Label>
+                <Textarea
+                    id='question-content'
+                    value={slide.question.content}
+                    onChange={(e) =>
+                        updateSlide(slide.id, {
+                            question: { ...slide.question, content: e.target.value }
+                        })
+                    }
+                    placeholder='Type your question here...'
+                    className='min-h-[100px]'
+                />
+            </div>
             <div className='space-y-2'>
                 <Label htmlFor='response-placeholder'>Placeholder for response field</Label>
                 <Input
                     id='response-placeholder'
-                    value={slide.placeholder}
+                    value={slide.placeholder || ''}
                     onChange={(e) => updateSlide(slide.id, { placeholder: e.target.value })}
                     placeholder='e.g., Type your answer here...'
                 />

@@ -4,15 +4,15 @@ import React from 'react';
 
 import { TextResponseSlideType } from '@/types/slide';
 
-import { QuestionBlock } from '../blocks/QuestionBlock';
+import { TextLineBlock } from '../blocks/TextLineBlock';
 import { Icon } from '../icon';
 import { SlideImageWrapper } from './SlideImageWrapper';
 
 interface TextResponseCanvasProps {
     slide: TextResponseSlideType;
     updateSlide: (id: string, updates: Partial<TextResponseSlideType>) => void;
-    activeSelection: { type: string; id: string | null };
-    setActiveSelection: (selection: { type: string; id: string | null }) => void;
+    activeSelection: { type: string; id: string | null; fieldKey?: string | null };
+    setActiveSelection: (selection: { type: string; id: string | null; fieldKey?: string | null }) => void;
 }
 
 const TextResponseCanvas: React.FC<TextResponseCanvasProps> = ({
@@ -21,16 +21,26 @@ const TextResponseCanvas: React.FC<TextResponseCanvasProps> = ({
     activeSelection,
     setActiveSelection
 }) => {
-    const isQuestionBlockSelected = activeSelection.type === 'question-block' && activeSelection.id === slide.id;
+    const isQuestionSelected =
+        activeSelection.type === 'text-line-block' &&
+        activeSelection.id === slide.id &&
+        activeSelection.fieldKey === 'question';
 
     const Content = (
         <div className='flex h-full w-full flex-col items-center justify-start p-6 pt-12'>
-            <QuestionBlock
-                slide={slide}
-                updateSlide={updateSlide}
-                isSelected={isQuestionBlockSelected}
-                onSelect={() => setActiveSelection({ type: 'question-block', id: slide.id })}
-            />
+            {/* Conditional render: Only show if slide.question exists */}
+            {slide.question && (
+                <TextLineBlock
+                    slide={slide}
+                    value={slide.question}
+                    fieldKey='question'
+                    updateSlide={updateSlide}
+                    isSelected={isQuestionSelected}
+                    onSelect={() => setActiveSelection({ type: 'text-line-block', id: slide.id, fieldKey: 'question' })}
+                    placeholder='Your Question...'
+                    className='!text-2xl'
+                />
+            )}
             <div className='mt-8 flex flex-grow flex-col items-center justify-center text-gray-400'>
                 <Icon name='MessageSquareQuote' size={48} />
                 <p className='mt-4 text-lg'>Participant responses will appear here live</p>
@@ -45,7 +55,7 @@ const TextResponseCanvas: React.FC<TextResponseCanvasProps> = ({
                 backgroundColor: slide.backgroundColor || '#ffffff',
                 color: slide.textColor || '#000000'
             }}
-            onClick={() => setActiveSelection({ type: 'slide', id: slide.id })}>
+            onClick={() => setActiveSelection({ type: 'slide', id: slide.id, fieldKey: null })}>
             <SlideImageWrapper slide={slide}>{Content}</SlideImageWrapper>
         </div>
     );

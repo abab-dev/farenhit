@@ -29,16 +29,19 @@ const MultipleChoiceCanvas: React.FC<MultipleChoiceCanvasProps> = ({
 
     const Content = (
         <div className='flex h-full w-full flex-col items-center justify-start gap-4 p-6 pt-12'>
-            <TextLineBlock
-                slide={slide}
-                value={slide.question}
-                fieldKey='question'
-                updateSlide={updateSlide}
-                isSelected={isQuestionSelected}
-                onSelect={() => setActiveSelection({ type: 'text-line-block', id: slide.id, fieldKey: 'question' })}
-                placeholder='Your Question...'
-                className='!text-2xl'
-            />
+            {/* Conditional render: Only show if slide.question exists */}
+            {slide.question && (
+                <TextLineBlock
+                    slide={slide}
+                    value={slide.question}
+                    fieldKey='question'
+                    updateSlide={updateSlide}
+                    isSelected={isQuestionSelected}
+                    onSelect={() => setActiveSelection({ type: 'text-line-block', id: slide.id, fieldKey: 'question' })}
+                    placeholder='Your Question...'
+                    className='!text-2xl'
+                />
+            )}
             <OptionsBlock
                 slide={slide}
                 isSelected={isOptionsBlockSelected}
