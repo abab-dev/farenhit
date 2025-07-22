@@ -45,7 +45,6 @@ const VideoCanvas: React.FC<VideoCanvasProps> = ({ slide, updateSlide, activeSel
 
     const Content = (
         <div className='flex h-full w-full flex-col items-center justify-start p-6 pt-12'>
-            {/* Conditional render: Only show if slide.heading exists */}
             {slide.heading && (
                 <TextLineBlock
                     slide={slide}
