@@ -19,10 +19,10 @@ const LOCAL_STORAGE_KEY = 'farenhit-presentation-data';
 
 const PresentationPage = () => {
     const [slides, setSlides] = useState<Slide[]>([]);
-    const [socket, setSocket] = useState<Socket | null>(null);
-    const [sessionCode, setSessionCode] = useState<string | null>(null);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isFullscreen, setIsFullscreen] = useState(false);
+    const [socket, setSocket] = useState<Socket | null>(null);
+    const [sessionCode, setSessionCode] = useState<string | null>(null);
     const router = useRouter();
 
     useEffect(() => {
@@ -32,11 +32,30 @@ const PresentationPage = () => {
                 const parsedSlides = JSON.parse(savedData);
                 if (Array.isArray(parsedSlides) && parsedSlides.length > 0) {
                     setSlides(parsedSlides);
+
+                    fetch('/api/auth/get-presenter-token')
+                        .then((res) => res.json())
+                        .then(({ token }) => {
+                            if (!token) throw new Error('Failed to get presenter token');
+
+                            const wsUrl = process.env.NEXT_PUBLIC_WEBSOCKET_URL || 'http://localhost:3001';
+                            const newSocket = io(wsUrl, { auth: { token } });
+
+                            newSocket.on('connect', () => {
+                                setSocket(newSocket);
+                                newSocket.emit('presenter:start', parsedSlides);
+                            });
+
+                            newSocket.on('session:created', ({ sessionCode }) => {
+                                setSessionCode(sessionCode);
+                            });
+
+                            return () => newSocket.disconnect();
+                        })
+                        .catch((error) => console.log('Fetch Error ', error));
                 } else {
                     router.push('/');
                 }
-            } else {
-                router.push('/');
             }
         } catch (error) {
             console.error('Failed to load presentation', error);
@@ -44,61 +63,32 @@ const PresentationPage = () => {
         }
     }, [router]);
 
-    useEffect(() => {
-        if (slides.length === 0) return;
-
-        fetch('/api/auth/get-presenter-token')
-            .then((res) => res.json())
-            .then(({ token }) => {
-                if (!token) throw new Error('Failed to get presenter token');
-
-                const wsUrl = process.env.NEXT_PUBLIC_WEBSOCKET_URL || 'http://localhost:3001';
-                const newSocket = io(wsUrl, {
-                    auth: { token }
-                });
-
-                newSocket.on('connect', () => {
-                    console.log('Connected to WebSocket as Presenter!');
-                    console.log('Starting session with slides:', slides);
-                    setSocket(newSocket);
-
-                    newSocket.emit('presenter:start', slides);
-                });
-
-                newSocket.on('session:created', ({ sessionCode }) => {
-                    setSessionCode(sessionCode);
-                });
-
-                newSocket.on('connect_error', (err) => {
-                    console.error('Connection Error:', err.message);
-                });
-
-                return () => {
-                    newSocket.disconnect();
-                };
-            })
-            .catch((err) => console.error(err));
-    }, [slides]);
+    const navigateTo = useCallback(
+        (newIndex: number) => {
+            if (newIndex >= 0 && newIndex < slides.length && newIndex !== currentIndex) {
+                setCurrentIndex(newIndex);
+                if (socket && sessionCode) {
+                    socket.emit('presenter:navigate', { sessionCode, newIndex });
+                }
+            }
+        },
+        [slides.length, currentIndex, socket, sessionCode]
+    );
 
     const goToNextSlide = useCallback(() => {
-        setCurrentIndex((prev) => Math.min(prev + 1, slides.length - 1));
-    }, [slides.length]);
+        navigateTo(currentIndex + 1);
+    }, [currentIndex, navigateTo]);
 
     const goToPrevSlide = useCallback(() => {
-        setCurrentIndex((prev) => Math.max(prev - 1, 0));
-    }, []);
+        navigateTo(currentIndex - 1);
+    }, [currentIndex, navigateTo]);
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'ArrowRight') {
-                goToNextSlide();
-            } else if (event.key === 'ArrowLeft') {
-                goToPrevSlide();
-            } else if (event.key === 'Escape') {
-                router.push('/');
-            }
+            if (event.key === 'ArrowRight') goToNextSlide();
+            else if (event.key === 'ArrowLeft') goToPrevSlide();
+            else if (event.key === 'Escape') router.push('/');
         };
-
         window.addEventListener('keydown', handleKeyDown);
 
         return () => window.removeEventListener('keydown', handleKeyDown);
@@ -117,9 +107,7 @@ const PresentationPage = () => {
     };
 
     useEffect(() => {
-        const onFullscreenChange = () => {
-            setIsFullscreen(!!document.fullscreenElement);
-        };
+        const onFullscreenChange = () => setIsFullscreen(!!document.fullscreenElement);
         document.addEventListener('fullscreenchange', onFullscreenChange);
 
         return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
@@ -132,9 +120,6 @@ const PresentationPage = () => {
                 Loading Presentation...
             </div>
         );
-    }
-    if (!sessionCode) {
-        return <div>Setting up your presentation session...</div>;
     }
 
     const renderSlide = (slide: Slide) => {
@@ -155,45 +140,46 @@ const PresentationPage = () => {
     };
 
     return (
-        <div>
-            <h1>Presenting!</h1>
-            <h2>Join with code: {sessionCode}</h2>
-            <div className='relative flex h-screen w-screen flex-col items-center justify-center overflow-hidden bg-gray-800'>
-                {/* Main Slide Content */}
-                <div className='relative h-full w-full'>{renderSlide(currentSlide)}</div>
+        <div className='relative flex h-screen w-screen flex-col items-center justify-center overflow-hidden bg-gray-800'>
+            {sessionCode && (
+                <div className='absolute top-4 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-black/50 px-6 py-3 text-center text-white'>
+                    <p className='text-sm tracking-widest uppercase'>Join at your-app.com</p>
+                    <p className='text-4xl font-bold tracking-widest'>{sessionCode}</p>
+                </div>
+            )}
 
-                {/* Navigation Controls */}
-                <div className='absolute right-4 bottom-4 left-4 z-50 flex items-center justify-between'>
-                    <div className='flex items-center gap-2 rounded-md bg-black/30 p-2'>
-                        <Button
-                            variant='ghost'
-                            size='icon'
-                            onClick={goToPrevSlide}
-                            disabled={currentIndex === 0}
-                            className='text-white hover:bg-white/20 hover:text-white disabled:text-gray-500'>
-                            <ArrowLeft size={20} />
-                        </Button>
-                        <span className='text-sm font-medium text-white'>
-                            {currentIndex + 1} / {slides.length}
-                        </span>
-                        <Button
-                            variant='ghost'
-                            size='icon'
-                            onClick={goToNextSlide}
-                            disabled={currentIndex === slides.length - 1}
-                            className='text-white hover:bg-white/20 hover:text-white disabled:text-gray-500'>
-                            <ArrowRight size={20} />
-                        </Button>
-                    </div>
-                    <div className='rounded-md bg-black/30 p-2'>
-                        <Button
-                            variant='ghost'
-                            size='icon'
-                            onClick={toggleFullscreen}
-                            className='text-white hover:bg-white/20 hover:text-white'>
-                            {isFullscreen ? <Shrink size={20} /> : <Expand size={20} />}
-                        </Button>
-                    </div>
+            <div className='relative h-full w-full'>{renderSlide(currentSlide)}</div>
+
+            <div className='absolute right-4 bottom-4 left-4 z-50 flex items-center justify-between'>
+                <div className='flex items-center gap-2 rounded-md bg-black/30 p-2'>
+                    <Button
+                        variant='ghost'
+                        size='icon'
+                        onClick={goToPrevSlide}
+                        disabled={currentIndex === 0}
+                        className='text-white hover:bg-white/20 hover:text-white disabled:text-gray-500'>
+                        <ArrowLeft size={20} />
+                    </Button>
+                    <span className='text-sm font-medium text-white'>
+                        {currentIndex + 1} / {slides.length}
+                    </span>
+                    <Button
+                        variant='ghost'
+                        size='icon'
+                        onClick={goToNextSlide}
+                        disabled={currentIndex === slides.length - 1}
+                        className='text-white hover:bg-white/20 hover:text-white disabled:text-gray-500'>
+                        <ArrowRight size={20} />
+                    </Button>
+                </div>
+                <div className='rounded-md bg-black/30 p-2'>
+                    <Button
+                        variant='ghost'
+                        size='icon'
+                        onClick={toggleFullscreen}
+                        className='text-white hover:bg-white/20 hover:text-white'>
+                        {isFullscreen ? <Shrink size={20} /> : <Expand size={20} />}
+                    </Button>
                 </div>
             </div>
         </div>
