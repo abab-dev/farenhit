@@ -11,15 +11,11 @@ interface GenericSlideParticipantProps {
 export const GenericSlideParticipant: React.FC<GenericSlideParticipantProps> = ({ slide }) => {
     let title = 'Waiting for question...';
 
-    // Different slide types have their main text in different properties
     if (slide.type === 'multiple-choice' || slide.type === 'text-response') {
         title = slide.question.content;
     } else if (slide.type === 'image' || slide.type === 'video') {
         title = slide.heading?.content || 'Content Slide';
     } else if (slide.type === 'text-content') {
-        // For tiptap, we can't easily render it here without the editor.
-        // So we'll just show the slide title. A proper implementation would
-        // render the Tiptap content read-only.
         title = slide.title || 'Content Slide';
     }
 

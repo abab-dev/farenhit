@@ -16,10 +16,9 @@ interface MultipleChoiceParticipantProps {
 export const MultipleChoiceParticipant: React.FC<MultipleChoiceParticipantProps> = ({ slide, socket, sessionCode }) => {
     const [voted, setVoted] = useState<string | null>(null);
 
-    // We will implement this in the next phase
     const handleVote = (optionId: string) => {
         console.log(`Voting for ${optionId} in session ${sessionCode}`);
-        // socket.emit('participant:vote', { sessionCode, slideId: slide.id, optionId });
+
         setVoted(optionId);
     };
 

@@ -25,7 +25,6 @@ const PresentationPage = () => {
     const [isFullscreen, setIsFullscreen] = useState(false);
     const router = useRouter();
 
-    // Load slides first, then setup socket
     useEffect(() => {
         try {
             const savedData = localStorage.getItem(LOCAL_STORAGE_KEY);
@@ -45,9 +44,8 @@ const PresentationPage = () => {
         }
     }, [router]);
 
-    // Setup socket connection AFTER slides are loaded
     useEffect(() => {
-        if (slides.length === 0) return; // Wait for slides to be loaded
+        if (slides.length === 0) return;
 
         fetch('/api/auth/get-presenter-token')
             .then((res) => res.json())
@@ -61,10 +59,9 @@ const PresentationPage = () => {
 
                 newSocket.on('connect', () => {
                     console.log('Connected to WebSocket as Presenter!');
-                    console.log('Starting session with slides:', slides); // Debug log
+                    console.log('Starting session with slides:', slides);
                     setSocket(newSocket);
 
-                    // Now slides is loaded, emit with actual data
                     newSocket.emit('presenter:start', slides);
                 });
 
@@ -76,13 +73,12 @@ const PresentationPage = () => {
                     console.error('Connection Error:', err.message);
                 });
 
-                // Cleanup function
                 return () => {
                     newSocket.disconnect();
                 };
             })
             .catch((err) => console.error(err));
-    }, [slides]); // Depend on slides
+    }, [slides]);
 
     const goToNextSlide = useCallback(() => {
         setCurrentIndex((prev) => Math.min(prev + 1, slides.length - 1));
