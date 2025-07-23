@@ -7,6 +7,8 @@ import { MultipleChoiceSlideType } from '@/types/slide';
 
 import { Socket } from 'socket.io-client';
 
+// src/components/participant/MultipleChoiceParticipant.tsx
+
 interface MultipleChoiceParticipantProps {
     slide: MultipleChoiceSlideType;
     socket: Socket;
@@ -17,8 +19,7 @@ export const MultipleChoiceParticipant: React.FC<MultipleChoiceParticipantProps>
     const [voted, setVoted] = useState<string | null>(null);
 
     const handleVote = (optionId: string) => {
-        console.log(`Voting for ${optionId} in session ${sessionCode}`);
-
+        socket.emit('participant:vote', { sessionCode, slideId: slide.id, optionId });
         setVoted(optionId);
     };
 

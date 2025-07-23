@@ -9,14 +9,15 @@ import { PresenterWrapper } from './PresenterWrapper';
 
 interface MultipleChoicePresenterProps {
     slide: MultipleChoiceSlideType;
+    liveResults?: Record<string, number>;
 }
 
-export const MultipleChoicePresenter: React.FC<MultipleChoicePresenterProps> = ({ slide }) => {
-    const totalVotes = useMemo(() => {
-        if (!slide.responses) return 0;
+export const MultipleChoicePresenter: React.FC<MultipleChoicePresenterProps> = ({ slide, liveResults }) => {
+    const responses = liveResults || slide.responses || {};
 
-        return Object.values(slide.responses).reduce((sum, count) => sum + count, 0);
-    }, [slide.responses]);
+    const totalVotes = useMemo(() => {
+        return Object.values(responses).reduce((sum, count) => sum + count, 0);
+    }, [responses]);
 
     const Content = (
         <div className='flex h-full w-full flex-col items-center justify-start gap-8 p-12'>
@@ -31,11 +32,12 @@ export const MultipleChoicePresenter: React.FC<MultipleChoicePresenterProps> = (
                         slide.options.length > 3 && 'grid-cols-2 lg:grid-cols-3'
                     )}>
                     {slide.options.map((option) => {
-                        const votes = slide.responses?.[option.id] || 0;
+                        const votes = responses[option.id] || 0;
                         const percentage = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
 
                         return (
                             <div key={option.id} className='flex flex-col items-center'>
+                                <div className='mb-2 text-xl font-semibold'>{votes}</div>
                                 <div
                                     className='relative flex h-48 w-full items-end justify-center rounded-lg'
                                     style={{ backgroundColor: `${option.color || '#E0E0E0'}40` }}>

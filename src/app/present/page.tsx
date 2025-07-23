@@ -23,6 +23,7 @@ const PresentationPage = () => {
     const [isFullscreen, setIsFullscreen] = useState(false);
     const [socket, setSocket] = useState<Socket | null>(null);
     const [sessionCode, setSessionCode] = useState<string | null>(null);
+    const [liveResults, setLiveResults] = useState<Record<string, number>>({});
     const router = useRouter();
 
     useEffect(() => {
@@ -32,27 +33,29 @@ const PresentationPage = () => {
                 const parsedSlides = JSON.parse(savedData);
                 if (Array.isArray(parsedSlides) && parsedSlides.length > 0) {
                     setSlides(parsedSlides);
-
                     fetch('/api/auth/get-presenter-token')
                         .then((res) => res.json())
                         .then(({ token }) => {
                             if (!token) throw new Error('Failed to get presenter token');
-
                             const wsUrl = process.env.NEXT_PUBLIC_WEBSOCKET_URL || 'http://localhost:3001';
                             const newSocket = io(wsUrl, { auth: { token } });
-
                             newSocket.on('connect', () => {
                                 setSocket(newSocket);
                                 newSocket.emit('presenter:start', parsedSlides);
                             });
-
                             newSocket.on('session:created', ({ sessionCode }) => {
                                 setSessionCode(sessionCode);
                             });
+                            newSocket.on('results:update', (results) => {
+                                setLiveResults(results);
+                            });
 
-                            return () => newSocket.disconnect();
+                            return () => {
+                                newSocket.off('results:update');
+                                newSocket.disconnect();
+                            };
                         })
-                        .catch((error) => console.log('Fetch Error ', error));
+                        .catch((error) => console.log('Fetching Error', error));
                 } else {
                     router.push('/');
                 }
@@ -67,6 +70,7 @@ const PresentationPage = () => {
         (newIndex: number) => {
             if (newIndex >= 0 && newIndex < slides.length && newIndex !== currentIndex) {
                 setCurrentIndex(newIndex);
+                setLiveResults({});
                 if (socket && sessionCode) {
                     socket.emit('presenter:navigate', { sessionCode, newIndex });
                 }
@@ -75,13 +79,8 @@ const PresentationPage = () => {
         [slides.length, currentIndex, socket, sessionCode]
     );
 
-    const goToNextSlide = useCallback(() => {
-        navigateTo(currentIndex + 1);
-    }, [currentIndex, navigateTo]);
-
-    const goToPrevSlide = useCallback(() => {
-        navigateTo(currentIndex - 1);
-    }, [currentIndex, navigateTo]);
+    const goToNextSlide = useCallback(() => navigateTo(currentIndex + 1), [currentIndex, navigateTo]);
+    const goToPrevSlide = useCallback(() => navigateTo(currentIndex - 1), [currentIndex, navigateTo]);
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
@@ -95,15 +94,8 @@ const PresentationPage = () => {
     }, [goToNextSlide, goToPrevSlide, router]);
 
     const toggleFullscreen = () => {
-        if (!document.fullscreenElement) {
-            document.documentElement.requestFullscreen();
-            setIsFullscreen(true);
-        } else {
-            if (document.exitFullscreen) {
-                document.exitFullscreen();
-                setIsFullscreen(false);
-            }
-        }
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+        else if (document.exitFullscreen) document.exitFullscreen();
     };
 
     useEffect(() => {
@@ -125,7 +117,7 @@ const PresentationPage = () => {
     const renderSlide = (slide: Slide) => {
         switch (slide.type) {
             case 'multiple-choice':
-                return <MultipleChoicePresenter slide={slide} />;
+                return <MultipleChoicePresenter slide={slide} liveResults={liveResults} />;
             case 'text-response':
                 return <TextResponsePresenter slide={slide} />;
             case 'image':
@@ -147,9 +139,7 @@ const PresentationPage = () => {
                     <p className='text-4xl font-bold tracking-widest'>{sessionCode}</p>
                 </div>
             )}
-
             <div className='relative h-full w-full'>{renderSlide(currentSlide)}</div>
-
             <div className='absolute right-4 bottom-4 left-4 z-50 flex items-center justify-between'>
                 <div className='flex items-center gap-2 rounded-md bg-black/30 p-2'>
                     <Button
