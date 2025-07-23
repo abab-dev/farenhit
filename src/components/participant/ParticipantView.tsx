@@ -1,0 +1,31 @@
+'use client';
+
+import React from 'react';
+
+import { Slide } from '@/types/slide';
+
+import { GenericSlideParticipant } from './GenericSlideParticipant';
+import { MultipleChoiceParticipant } from './MultipleChoiceParticipant';
+import { Socket } from 'socket.io-client';
+
+interface ParticipantViewProps {
+    slide: Slide;
+    socket: Socket;
+    sessionCode: string;
+}
+
+export const ParticipantView: React.FC<ParticipantViewProps> = ({ slide, socket, sessionCode }) => {
+    switch (slide.type) {
+        case 'multiple-choice':
+            return <MultipleChoiceParticipant slide={slide} socket={socket} sessionCode={sessionCode} />;
+
+        case 'text-content':
+        case 'image':
+        case 'video':
+        case 'text-response':
+            return <GenericSlideParticipant slide={slide} />;
+
+        default:
+            return <div className='p-8 text-center'>Unsupported slide type.</div>;
+    }
+};

@@ -13,16 +13,19 @@ import { Button } from '@/registry/new-york-v4/ui/button';
 import { Slide } from '@/types/slide';
 
 import { ArrowLeft, ArrowRight, Expand, Shrink } from 'lucide-react';
+import { Socket, io } from 'socket.io-client';
 
 const LOCAL_STORAGE_KEY = 'farenhit-presentation-data';
 
 const PresentationPage = () => {
     const [slides, setSlides] = useState<Slide[]>([]);
+    const [socket, setSocket] = useState<Socket | null>(null);
+    const [sessionCode, setSessionCode] = useState<string | null>(null);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isFullscreen, setIsFullscreen] = useState(false);
     const router = useRouter();
 
-    // --- Data Loading and Initialization ---
+    // Load slides first, then setup socket
     useEffect(() => {
         try {
             const savedData = localStorage.getItem(LOCAL_STORAGE_KEY);
@@ -31,9 +34,10 @@ const PresentationPage = () => {
                 if (Array.isArray(parsedSlides) && parsedSlides.length > 0) {
                     setSlides(parsedSlides);
                 } else {
-                    // No slides, redirect or show message
-                    router.push('/'); // Redirect to editor if no slides
+                    router.push('/');
                 }
+            } else {
+                router.push('/');
             }
         } catch (error) {
             console.error('Failed to load presentation', error);
@@ -41,7 +45,45 @@ const PresentationPage = () => {
         }
     }, [router]);
 
-    // --- Navigation Logic ---
+    // Setup socket connection AFTER slides are loaded
+    useEffect(() => {
+        if (slides.length === 0) return; // Wait for slides to be loaded
+
+        fetch('/api/auth/get-presenter-token')
+            .then((res) => res.json())
+            .then(({ token }) => {
+                if (!token) throw new Error('Failed to get presenter token');
+
+                const wsUrl = process.env.NEXT_PUBLIC_WEBSOCKET_URL || 'http://localhost:3001';
+                const newSocket = io(wsUrl, {
+                    auth: { token }
+                });
+
+                newSocket.on('connect', () => {
+                    console.log('Connected to WebSocket as Presenter!');
+                    console.log('Starting session with slides:', slides); // Debug log
+                    setSocket(newSocket);
+
+                    // Now slides is loaded, emit with actual data
+                    newSocket.emit('presenter:start', slides);
+                });
+
+                newSocket.on('session:created', ({ sessionCode }) => {
+                    setSessionCode(sessionCode);
+                });
+
+                newSocket.on('connect_error', (err) => {
+                    console.error('Connection Error:', err.message);
+                });
+
+                // Cleanup function
+                return () => {
+                    newSocket.disconnect();
+                };
+            })
+            .catch((err) => console.error(err));
+    }, [slides]); // Depend on slides
+
     const goToNextSlide = useCallback(() => {
         setCurrentIndex((prev) => Math.min(prev + 1, slides.length - 1));
     }, [slides.length]);
@@ -50,7 +92,6 @@ const PresentationPage = () => {
         setCurrentIndex((prev) => Math.max(prev - 1, 0));
     }, []);
 
-    // --- Keyboard Navigation ---
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'ArrowRight') {
@@ -63,10 +104,10 @@ const PresentationPage = () => {
         };
 
         window.addEventListener('keydown', handleKeyDown);
+
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [goToNextSlide, goToPrevSlide, router]);
 
-    // --- Fullscreen Handling ---
     const toggleFullscreen = () => {
         if (!document.fullscreenElement) {
             document.documentElement.requestFullscreen();
@@ -84,10 +125,10 @@ const PresentationPage = () => {
             setIsFullscreen(!!document.fullscreenElement);
         };
         document.addEventListener('fullscreenchange', onFullscreenChange);
+
         return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
     }, []);
 
-    // --- Rendering Logic ---
     const currentSlide = slides[currentIndex];
     if (!currentSlide) {
         return (
@@ -95,6 +136,9 @@ const PresentationPage = () => {
                 Loading Presentation...
             </div>
         );
+    }
+    if (!sessionCode) {
+        return <div>Setting up your presentation session...</div>;
     }
 
     const renderSlide = (slide: Slide) => {
@@ -115,41 +159,45 @@ const PresentationPage = () => {
     };
 
     return (
-        <div className='relative flex h-screen w-screen flex-col items-center justify-center overflow-hidden bg-gray-800'>
-            {/* Main Slide Content */}
-            <div className='relative h-full w-full'>{renderSlide(currentSlide)}</div>
+        <div>
+            <h1>Presenting!</h1>
+            <h2>Join with code: {sessionCode}</h2>
+            <div className='relative flex h-screen w-screen flex-col items-center justify-center overflow-hidden bg-gray-800'>
+                {/* Main Slide Content */}
+                <div className='relative h-full w-full'>{renderSlide(currentSlide)}</div>
 
-            {/* Navigation Controls */}
-            <div className='absolute right-4 bottom-4 left-4 z-50 flex items-center justify-between'>
-                <div className='flex items-center gap-2 rounded-md bg-black/30 p-2'>
-                    <Button
-                        variant='ghost'
-                        size='icon'
-                        onClick={goToPrevSlide}
-                        disabled={currentIndex === 0}
-                        className='text-white hover:bg-white/20 hover:text-white disabled:text-gray-500'>
-                        <ArrowLeft size={20} />
-                    </Button>
-                    <span className='text-sm font-medium text-white'>
-                        {currentIndex + 1} / {slides.length}
-                    </span>
-                    <Button
-                        variant='ghost'
-                        size='icon'
-                        onClick={goToNextSlide}
-                        disabled={currentIndex === slides.length - 1}
-                        className='text-white hover:bg-white/20 hover:text-white disabled:text-gray-500'>
-                        <ArrowRight size={20} />
-                    </Button>
-                </div>
-                <div className='rounded-md bg-black/30 p-2'>
-                    <Button
-                        variant='ghost'
-                        size='icon'
-                        onClick={toggleFullscreen}
-                        className='text-white hover:bg-white/20 hover:text-white'>
-                        {isFullscreen ? <Shrink size={20} /> : <Expand size={20} />}
-                    </Button>
+                {/* Navigation Controls */}
+                <div className='absolute right-4 bottom-4 left-4 z-50 flex items-center justify-between'>
+                    <div className='flex items-center gap-2 rounded-md bg-black/30 p-2'>
+                        <Button
+                            variant='ghost'
+                            size='icon'
+                            onClick={goToPrevSlide}
+                            disabled={currentIndex === 0}
+                            className='text-white hover:bg-white/20 hover:text-white disabled:text-gray-500'>
+                            <ArrowLeft size={20} />
+                        </Button>
+                        <span className='text-sm font-medium text-white'>
+                            {currentIndex + 1} / {slides.length}
+                        </span>
+                        <Button
+                            variant='ghost'
+                            size='icon'
+                            onClick={goToNextSlide}
+                            disabled={currentIndex === slides.length - 1}
+                            className='text-white hover:bg-white/20 hover:text-white disabled:text-gray-500'>
+                            <ArrowRight size={20} />
+                        </Button>
+                    </div>
+                    <div className='rounded-md bg-black/30 p-2'>
+                        <Button
+                            variant='ghost'
+                            size='icon'
+                            onClick={toggleFullscreen}
+                            className='text-white hover:bg-white/20 hover:text-white'>
+                            {isFullscreen ? <Shrink size={20} /> : <Expand size={20} />}
+                        </Button>
+                    </div>
                 </div>
             </div>
         </div>
