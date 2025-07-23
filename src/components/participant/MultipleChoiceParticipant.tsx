@@ -7,8 +7,6 @@ import { MultipleChoiceSlideType } from '@/types/slide';
 
 import { Socket } from 'socket.io-client';
 
-// src/components/participant/MultipleChoiceParticipant.tsx
-
 interface MultipleChoiceParticipantProps {
     slide: MultipleChoiceSlideType;
     socket: Socket;
