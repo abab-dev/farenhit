@@ -11,6 +11,7 @@ import { TextStyle } from '@tiptap/extension-text-style';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 
+import '../../../styles/tiptap.css';
 import { TextEditorToolbar } from '../blocks/TextEditorToolbar';
 import { Icon } from '../icon';
 import { CanvasWrapper } from './CanvasWrapper';
@@ -49,7 +50,7 @@ const TextContentCanvas: React.FC<TextContentCanvasProps> = ({
         },
         editorProps: {
             attributes: {
-                class: 'prose prose-lg lg:prose-xl focus:outline-none w-full h-full'
+                class: 'prose prose-lg lg:prose-xl focus:outline-none w-full h-full tiptap'
             }
         }
     });
