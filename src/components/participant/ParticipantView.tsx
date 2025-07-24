@@ -16,18 +16,32 @@ interface ParticipantViewProps {
     sessionCode: string;
     phase: SlidePhase;
 }
-
 export const ParticipantView: React.FC<ParticipantViewProps> = ({ slide, socket, sessionCode, phase }) => {
     switch (slide.type) {
         case 'multiple-choice':
-            return <MultipleChoiceParticipant slide={slide} socket={socket} sessionCode={sessionCode} phase={phase} />;
-
+            return (
+                <MultipleChoiceParticipant
+                    key={slide.id}
+                    slide={slide}
+                    socket={socket}
+                    sessionCode={sessionCode}
+                    phase={phase}
+                />
+            );
         case 'text-response':
-            return <TextResponseParticipant slide={slide} socket={socket} sessionCode={sessionCode} phase={phase} />;
+            return (
+                <TextResponseParticipant
+                    key={slide.id}
+                    slide={slide}
+                    socket={socket}
+                    sessionCode={sessionCode}
+                    phase={phase}
+                />
+            );
         case 'text-content':
         case 'image':
         case 'video':
-            return <GenericSlideParticipant slide={slide} />;
+            return <GenericSlideParticipant key={slide.id} slide={slide} />;
 
         default:
             return <div className='p-8 text-center'>Unsupported slide type.</div>;
