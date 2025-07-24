@@ -1,5 +1,3 @@
-import { JSONContent } from '@tiptap/react';
-
 export interface TextLineData {
     content: string;
     bold?: boolean;
@@ -16,11 +14,13 @@ interface BaseSlide {
     speakerNotes?: string;
     backgroundColor?: string;
     textColor?: string;
-    backgroundImageUrl?: string;
     showInstructionsBar?: boolean;
     showQrCode?: boolean;
     mainImageUrl?: string;
     imageLayout?: string;
+    isTimed?: boolean;
+    timerDuration?: number;
+    backgroundImageUrl?: string;
 }
 
 export type MultipleChoiceVisualizationType = 'bars' | 'donut' | 'pie';
@@ -35,16 +35,29 @@ export interface MultipleChoiceSlideType extends BaseSlide {
     visualizationType: MultipleChoiceVisualizationType;
     showResponsesAsPercentage?: boolean;
     responses?: { [optionId: string]: number };
-    isTimed?: boolean;
-    timerDuration?: number;
+}
+
+export interface QuizMultipleChoiceSlideType extends BaseSlide {
+    type: 'quiz-multiple-choice';
+    question: TextLineData;
+    options: { id: string; text: string; color?: string }[];
+    correctAnswerIds: string[];
+    timerDuration: number;
+    responses?: { [optionId: string]: number };
 }
 
 export interface TextResponseSlideType extends BaseSlide {
     type: 'text-response';
     question: TextLineData;
     placeholder?: string;
-    isTimed?: boolean;
-    timerDuration?: number;
+}
+
+export interface QuizTextResponseSlideType extends BaseSlide {
+    type: 'quiz-text-response';
+    question: TextLineData;
+    placeholder?: string;
+    correctAnswers: string[];
+    timerDuration: number;
 }
 
 export interface ImageContentSlideType extends BaseSlide {
@@ -60,7 +73,7 @@ export interface VideoContentSlideType extends BaseSlide {
 
 export interface TextContentSlideType extends BaseSlide {
     type: 'text-content';
-    content: JSONContent;
+    content: any;
 }
 
 export type Slide =
@@ -68,8 +81,17 @@ export type Slide =
     | TextResponseSlideType
     | ImageContentSlideType
     | VideoContentSlideType
-    | TextContentSlideType;
+    | TextContentSlideType
+    | QuizMultipleChoiceSlideType
+    | QuizTextResponseSlideType;
 
-export type NewSlideType = 'multiple-choice' | 'text-response' | 'image' | 'video' | 'text-content'; // And here
+export type NewSlideType =
+    | 'multiple-choice'
+    | 'text-response'
+    | 'image'
+    | 'video'
+    | 'text-content'
+    | 'quiz-multiple-choice'
+    | 'quiz-text-response';
 
 export const DEFAULT_OPTION_COLORS = ['#663399', '#22C55E', '#EF4444', '#3B82F6', '#F59E0B', '#EC4899'];

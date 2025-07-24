@@ -1,3 +1,7 @@
+//
+// src/app/present/page.tsx
+//
+
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
@@ -6,6 +10,8 @@ import { useRouter } from 'next/navigation';
 
 import { ImagePresenter } from '@/components/presentation/ImagePresenter';
 import { MultipleChoicePresenter } from '@/components/presentation/MultipleChoicePresenter';
+import { QuizMultipleChoicePresenter } from '@/components/presentation/QuizMultipleChoicePresenter';
+import { QuizTextResponsePresenter } from '@/components/presentation/QuizTextResponsePresenter';
 import { TextContentPresenter } from '@/components/presentation/TextContentPresenter';
 import { TextResponsePresenter } from '@/components/presentation/TextResponsePresenter';
 import { VideoPresenter } from '@/components/presentation/VideoPresenter';
@@ -15,9 +21,17 @@ import { Slide } from '@/types/slide';
 import { ArrowLeft, ArrowRight, Expand, Shrink } from 'lucide-react';
 import { Socket, io } from 'socket.io-client';
 
+//
+// src/app/present/page.tsx
+//
+
+//
+// src/app/present/page.tsx
+//
+
 const LOCAL_STORAGE_KEY = 'farenhit-presentation-data';
 
-export type SlidePhase = 'INSTRUCTIONS' | 'INTERACTION' | 'RESULTS';
+export type SlidePhase = 'INSTRUCTIONS' | 'GET_READY' | 'INTERACTION' | 'RESULTS';
 
 const PresentationPage = () => {
     const [slides, setSlides] = useState<Slide[]>([]);
@@ -29,18 +43,45 @@ const PresentationPage = () => {
     const [liveResults, setLiveResults] = useState<any>({});
     const [currentSlidePhase, setCurrentSlidePhase] = useState<SlidePhase>('INSTRUCTIONS');
     const [timeLeft, setTimeLeft] = useState<number | null>(null);
+    const [bufferTimeLeft, setBufferTimeLeft] = useState<number | null>(null);
     const router = useRouter();
 
     const currentSlide = slides[currentIndex];
+    const isQuiz = currentSlide?.type.startsWith('quiz-');
+
+    const changePhase = useCallback(
+        (newPhase: SlidePhase) => {
+            setCurrentSlidePhase(newPhase);
+            if (socket && sessionCode) {
+                socket.emit('presenter:change_phase', { sessionCode, newPhase });
+            }
+        },
+        [socket, sessionCode]
+    );
 
     const closeInteraction = useCallback(() => {
         if (currentSlidePhase !== 'INTERACTION') return;
-        setCurrentSlidePhase('RESULTS');
+        changePhase('RESULTS');
         setTimeLeft(null);
-        if (socket && sessionCode) {
-            socket.emit('presenter:close_interaction', { sessionCode });
+    }, [currentSlidePhase, changePhase]);
+
+    useEffect(() => {
+        if (bufferTimeLeft === null) return;
+        if (bufferTimeLeft > 0) {
+            const timer = setTimeout(() => setBufferTimeLeft(bufferTimeLeft - 1), 1000);
+
+            return () => clearTimeout(timer);
+        } else if (bufferTimeLeft === 0) {
+            changePhase('INTERACTION');
+            if (
+                currentSlide &&
+                (currentSlide.type === 'quiz-multiple-choice' || currentSlide.type === 'quiz-text-response')
+            ) {
+                setTimeLeft(currentSlide.timerDuration);
+            }
+            setBufferTimeLeft(null);
         }
-    }, [currentSlidePhase, socket, sessionCode]);
+    }, [bufferTimeLeft, changePhase, currentSlide]);
 
     useEffect(() => {
         if (timeLeft === null) return;
@@ -98,19 +139,25 @@ const PresentationPage = () => {
             if (newIndex >= 0 && newIndex < slides.length && newIndex !== currentIndex) {
                 setCurrentIndex(newIndex);
                 setLiveResults({});
-                setCurrentSlidePhase('INSTRUCTIONS');
                 setTimeLeft(null);
+                setBufferTimeLeft(null);
+
+                // For the new slide, reset its phase to INSTRUCTIONS and notify participants
+                setCurrentSlidePhase('INSTRUCTIONS');
                 if (socket && sessionCode) {
+                    const newSlide = slides[newIndex];
                     socket.emit('presenter:navigate', { sessionCode, newIndex });
+                    // Explicitly reset phase for all participants on navigation
+                    socket.emit('presenter:change_phase', { sessionCode, newPhase: 'INSTRUCTIONS' });
                 }
             }
         },
-        [slides.length, currentIndex, socket, sessionCode]
+        [slides, currentIndex, socket, sessionCode]
     );
 
     const startInteraction = useCallback(() => {
-        if (currentSlidePhase !== 'INSTRUCTIONS' || !currentSlide) return;
-        setCurrentSlidePhase('INTERACTION');
+        if (currentSlidePhase !== 'INSTRUCTIONS' || !currentSlide || isQuiz) return;
+        changePhase('INTERACTION');
         if (
             (currentSlide.type === 'multiple-choice' || currentSlide.type === 'text-response') &&
             currentSlide.isTimed &&
@@ -118,10 +165,13 @@ const PresentationPage = () => {
         ) {
             setTimeLeft(currentSlide.timerDuration);
         }
-        if (socket && sessionCode) {
-            socket.emit('presenter:start_interaction', { sessionCode });
-        }
-    }, [currentSlidePhase, currentSlide, socket, sessionCode]);
+    }, [currentSlidePhase, currentSlide, isQuiz, changePhase]);
+
+    const startQuiz = useCallback(() => {
+        if (currentSlidePhase !== 'INSTRUCTIONS' || !isQuiz) return;
+        changePhase('GET_READY');
+        setBufferTimeLeft(5);
+    }, [currentSlidePhase, isQuiz, changePhase]);
 
     const goToNextSlide = useCallback(() => navigateTo(currentIndex + 1), [currentIndex, navigateTo]);
     const goToPrevSlide = useCallback(() => navigateTo(currentIndex - 1), [currentIndex, navigateTo]);
@@ -130,13 +180,18 @@ const PresentationPage = () => {
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'ArrowRight') goToNextSlide();
             else if (event.key === 'ArrowLeft') goToPrevSlide();
-            else if (event.key === 'Enter' && currentSlidePhase === 'INSTRUCTIONS') startInteraction();
-            else if (event.key === 'Escape') router.push('/');
+            else if (event.key === 'Enter' && currentSlidePhase === 'INSTRUCTIONS') {
+                if (isQuiz) {
+                    startQuiz();
+                } else {
+                    startInteraction();
+                }
+            } else if (event.key === 'Escape') router.push('/');
         };
         window.addEventListener('keydown', handleKeyDown);
 
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [goToNextSlide, goToPrevSlide, router, currentSlidePhase, startInteraction]);
+    }, [goToNextSlide, goToPrevSlide, router, currentSlidePhase, startInteraction, startQuiz, isQuiz]);
 
     const toggleFullscreen = () => {
         if (!document.fullscreenElement) document.documentElement.requestFullscreen();
@@ -160,6 +215,28 @@ const PresentationPage = () => {
 
     const renderSlide = (slide: Slide) => {
         switch (slide.type) {
+            case 'quiz-multiple-choice':
+                return (
+                    <QuizMultipleChoicePresenter
+                        slide={slide}
+                        liveResults={liveResults}
+                        phase={currentSlidePhase}
+                        timeLeft={timeLeft}
+                        bufferTimeLeft={bufferTimeLeft}
+                        onStart={startQuiz}
+                    />
+                );
+            case 'quiz-text-response':
+                return (
+                    <QuizTextResponsePresenter
+                        slide={slide}
+                        liveResults={liveResults}
+                        phase={currentSlidePhase}
+                        timeLeft={timeLeft}
+                        bufferTimeLeft={bufferTimeLeft}
+                        onStart={startQuiz}
+                    />
+                );
             case 'multiple-choice':
                 return (
                     <MultipleChoicePresenter

@@ -1,3 +1,5 @@
+//
+
 'use client';
 
 import React from 'react';
@@ -9,11 +11,14 @@ import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
+    DropdownMenuSeparator,
     DropdownMenuTrigger
 } from '@/registry/new-york-v4/ui/dropdown-menu';
 import { NewSlideType, Slide } from '@/types/slide';
 
-import { CheckSquare, FileText, Image as ImageIcon, Video as VideoIcon } from 'lucide-react';
+import { CheckSquare, FileText, HelpCircle, Image as ImageIcon, Video as VideoIcon } from 'lucide-react';
+
+//
 
 interface SlideListPanelProps {
     slides: Slide[];
@@ -64,7 +69,7 @@ const SlideListPanel: React.FC<SlideListPanelProps> = ({
                         <Icon name='Plus' size={16} /> New slide
                     </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent className='w-52'>
+                <DropdownMenuContent className='w-56'>
                     <DropdownMenuItem onClick={() => onAddSlide('multiple-choice')}>
                         <CheckSquare size={16} className='mr-2' />
                         Multiple Choice
@@ -73,6 +78,16 @@ const SlideListPanel: React.FC<SlideListPanelProps> = ({
                         <Icon name='CaseSensitive' size={16} className='mr-2' />
                         Open Ended
                     </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => onAddSlide('quiz-multiple-choice')}>
+                        <HelpCircle size={16} className='mr-2' />
+                        Quiz (Multiple Choice)
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => onAddSlide('quiz-text-response')}>
+                        <Icon name='FileQuestion' size={16} className='mr-2' />
+                        Quiz (Text Answer)
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={() => onAddSlide('text-content')}>
                         <FileText size={16} className='mr-2' />
                         Content

@@ -44,6 +44,7 @@ const SlideMainContentArea: React.FC<SlideMainContentAreaProps> = ({
                 />
             );
         case 'multiple-choice':
+        case 'quiz-multiple-choice':
             return (
                 <MultipleChoiceCanvas
                     slide={slide}
@@ -53,6 +54,7 @@ const SlideMainContentArea: React.FC<SlideMainContentAreaProps> = ({
                 />
             );
         case 'text-response':
+        case 'quiz-text-response':
             return (
                 <TextResponseCanvas
                     slide={slide}

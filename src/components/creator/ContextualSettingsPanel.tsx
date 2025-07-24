@@ -1,12 +1,27 @@
+//
+// src/components/creator/ContextualSettingsPanel.tsx
+//
+
 'use client';
 
 import React from 'react';
 
-import { MultipleChoiceSlideType, Slide, TextResponseSlideType } from '@/types/slide';
+import {
+    MultipleChoiceSlideType,
+    QuizMultipleChoiceSlideType,
+    QuizTextResponseSlideType,
+    Slide,
+    TextResponseSlideType
+} from '@/types/slide';
 
 import { OptionsBlockSettings } from './blocks/OptionsBlockSettings';
+import { QuizTextResponseSettings } from './blocks/QuizTextResponseSettings';
 import { TextResponseSettings } from './blocks/TextResponseSettings';
 import { GlobalSlideSettings } from './editors/GlobalSlideSettings';
+
+//
+// src/components/creator/ContextualSettingsPanel.tsx
+//
 
 interface ContextualSettingsPanelProps {
     slide: Slide;
@@ -29,6 +44,20 @@ const ContextualSettingsPanel: React.FC<ContextualSettingsPanelProps> = ({
         if (
             activeSelection.type === 'text-line-block' &&
             activeSelection.fieldKey === 'question' &&
+            slide.type === 'quiz-text-response'
+        ) {
+            return (
+                <QuizTextResponseSettings
+                    slide={slide as QuizTextResponseSlideType}
+                    updateSlide={updateSlide}
+                    onClose={handleClose}
+                />
+            );
+        }
+
+        if (
+            activeSelection.type === 'text-line-block' &&
+            activeSelection.fieldKey === 'question' &&
             slide.type === 'text-response'
         ) {
             return (
@@ -42,10 +71,10 @@ const ContextualSettingsPanel: React.FC<ContextualSettingsPanelProps> = ({
 
         switch (activeSelection.type) {
             case 'options-block':
-                if (slide.type === 'multiple-choice') {
+                if (slide.type === 'multiple-choice' || slide.type === 'quiz-multiple-choice') {
                     return (
                         <OptionsBlockSettings
-                            slide={slide as MultipleChoiceSlideType}
+                            slide={slide as MultipleChoiceSlideType | QuizMultipleChoiceSlideType}
                             updateSlide={updateSlide}
                             onClose={handleClose}
                         />

@@ -7,6 +7,8 @@ import { Slide } from '@/types/slide';
 
 import { GenericSlideParticipant } from './GenericSlideParticipant';
 import { MultipleChoiceParticipant } from './MultipleChoiceParticipant';
+import { QuizMultipleChoiceParticipant } from './QuizMultipleChoiceParticipant';
+import { QuizTextResponseParticipant } from './QuizTextResponseParticipant';
 import { TextResponseParticipant } from './TextResponseParticipant';
 import { Socket } from 'socket.io-client';
 
@@ -16,6 +18,7 @@ interface ParticipantViewProps {
     sessionCode: string;
     phase: SlidePhase;
 }
+
 export const ParticipantView: React.FC<ParticipantViewProps> = ({ slide, socket, sessionCode, phase }) => {
     switch (slide.type) {
         case 'multiple-choice':
@@ -28,9 +31,30 @@ export const ParticipantView: React.FC<ParticipantViewProps> = ({ slide, socket,
                     phase={phase}
                 />
             );
+        case 'quiz-multiple-choice':
+            return (
+                <QuizMultipleChoiceParticipant
+                    key={slide.id}
+                    slide={slide}
+                    socket={socket}
+                    sessionCode={sessionCode}
+                    phase={phase}
+                />
+            );
+
         case 'text-response':
             return (
                 <TextResponseParticipant
+                    key={slide.id}
+                    slide={slide}
+                    socket={socket}
+                    sessionCode={sessionCode}
+                    phase={phase}
+                />
+            );
+        case 'quiz-text-response':
+            return (
+                <QuizTextResponseParticipant
                     key={slide.id}
                     slide={slide}
                     socket={socket}

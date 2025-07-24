@@ -1,3 +1,7 @@
+//
+// src/components/creator/hooks/usePresentation.ts
+//
+
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
@@ -6,10 +10,16 @@ import {
     DEFAULT_OPTION_COLORS,
     MultipleChoiceSlideType,
     NewSlideType,
+    QuizMultipleChoiceSlideType,
+    QuizTextResponseSlideType,
     Slide,
     TextContentSlideType,
     TextResponseSlideType
 } from '@/types/slide';
+
+//
+// src/components/creator/hooks/usePresentation.ts
+//
 
 const LOCAL_STORAGE_KEY = 'farenhit-presentation-data';
 
@@ -106,6 +116,33 @@ export const usePresentation = () => {
                     selectMultipleOptions: false,
                     visualizationType: 'bars'
                 } as MultipleChoiceSlideType;
+                break;
+            case 'quiz-multiple-choice':
+                const quizOptionId1 = crypto.randomUUID();
+                const quizOptionId2 = crypto.randomUUID();
+                newSlide = {
+                    id: newId,
+                    type: 'quiz-multiple-choice',
+                    title: 'Untitled Quiz',
+                    question: { content: 'Your Quiz Question Here', bold: true, textAlign: 'center' },
+                    options: [
+                        { id: quizOptionId1, text: 'Answer 1', color: DEFAULT_OPTION_COLORS[0] },
+                        { id: quizOptionId2, text: 'Answer 2', color: DEFAULT_OPTION_COLORS[1] }
+                    ],
+                    correctAnswerIds: [],
+                    timerDuration: 30
+                } as QuizMultipleChoiceSlideType;
+                break;
+            case 'quiz-text-response':
+                newSlide = {
+                    id: newId,
+                    type: 'quiz-text-response',
+                    title: 'Untitled Text Quiz',
+                    question: { content: 'Your Text Quiz Question Here', bold: true, textAlign: 'center' },
+                    correctAnswers: ['Correct Answer'],
+                    placeholder: 'Type the correct answer...',
+                    timerDuration: 30
+                } as QuizTextResponseSlideType;
                 break;
             case 'image':
                 newSlide = {
