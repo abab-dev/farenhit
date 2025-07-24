@@ -1,8 +1,3 @@
-//
-// src/components/participant/QuizMultipleChoiceParticipant.tsx
-// (NEW FILE)
-//
-
 'use client';
 
 import React, { useEffect, useState } from 'react';
@@ -12,11 +7,6 @@ import { Button } from '@/registry/new-york-v4/ui/button';
 import { QuizMultipleChoiceSlideType } from '@/types/slide';
 
 import { Socket } from 'socket.io-client';
-
-//
-// src/components/participant/QuizMultipleChoiceParticipant.tsx
-// (NEW FILE)
-//
 
 interface QuizMultipleChoiceParticipantProps {
     slide: QuizMultipleChoiceSlideType;
@@ -114,7 +104,6 @@ export const QuizMultipleChoiceParticipant: React.FC<QuizMultipleChoiceParticipa
             );
         }
 
-        // phase === 'INSTRUCTIONS' or 'GET_READY'
         return (
             <div className='text-center'>
                 <h2 className='text-2xl font-semibold'>Get ready to answer...</h2>

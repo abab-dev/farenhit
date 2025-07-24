@@ -27,7 +27,7 @@ export const QuizTextResponsePresenter: React.FC<QuizTextResponsePresenterProps>
 }) => {
     const responses = liveResults || [];
     const hasImage = !!slide.mainImageUrl;
-    // View for when there is NO image on the slide initially
+
     const InstructionsView = (
         <div className='flex h-full w-full flex-col items-center justify-center p-12 text-center'>
             <h1 className='text-4xl font-bold' style={{ color: slide.question.color || slide.textColor }}>
@@ -41,10 +41,9 @@ export const QuizTextResponsePresenter: React.FC<QuizTextResponsePresenterProps>
         </div>
     );
 
-    // View for when there IS an image. The PresenterWrapper will show the image.
     const ImageViewOnly = (
         <div className='relative h-full w-full'>
-            {/* This div is intentionally empty. The image is rendered by the parent wrapper. */}
+            {}
             <div className='absolute right-5 bottom-5 z-20 rounded-md bg-black/50 p-2 text-sm text-white'>
                 Press Enter to start quiz
             </div>
@@ -117,14 +116,12 @@ export const QuizTextResponsePresenter: React.FC<QuizTextResponsePresenterProps>
     );
 
     const renderContent = () => {
-        // This is the core logic change. If it's the instruction phase AND there's an image,
-        // show only the image view. Otherwise, proceed with the normal phase logic.
         if (phase === 'INSTRUCTIONS' && hasImage) {
             return ImageViewOnly;
         }
 
         switch (phase) {
-            case 'INSTRUCTIONS': // This case now only runs if there is NO image
+            case 'INSTRUCTIONS':
                 return InstructionsView;
             case 'GET_READY':
                 return GetReadyView;

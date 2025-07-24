@@ -1,8 +1,3 @@
-//
-// src/components/participant/QuizTextResponseParticipant.tsx
-// (NEW FILE)
-//
-
 'use client';
 
 import React, { FormEvent, useEffect, useState } from 'react';
@@ -13,11 +8,6 @@ import { Textarea } from '@/registry/new-york-v4/ui/textarea';
 import { QuizTextResponseSlideType } from '@/types/slide';
 
 import { Socket } from 'socket.io-client';
-
-//
-// src/components/participant/QuizTextResponseParticipant.tsx
-// (NEW FILE)
-//
 
 interface QuizTextResponseParticipantProps {
     slide: QuizTextResponseSlideType;
@@ -56,7 +46,7 @@ export const QuizTextResponseParticipant: React.FC<QuizTextResponseParticipantPr
     };
 
     const wrapperStyle: React.CSSProperties = {
-        backgroundColor: slide.backgroundColor || '#1f2937', // bg-gray-800
+        backgroundColor: slide.backgroundColor || '#1f2937',
         color: slide.textColor || '#ffffff'
     };
 
@@ -121,7 +111,6 @@ export const QuizTextResponseParticipant: React.FC<QuizTextResponseParticipantPr
             );
         }
 
-        // phase === 'INSTRUCTIONS' or 'GET_READY'
         return (
             <div className='text-center'>
                 <h2 className='text-2xl font-semibold'>Get ready to answer...</h2>

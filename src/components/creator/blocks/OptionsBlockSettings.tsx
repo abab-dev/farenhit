@@ -1,7 +1,3 @@
-//
-// src/components/creator/blocks/OptionsBlockSettings.tsx
-//
-
 'use client';
 
 import React from 'react';
@@ -17,10 +13,6 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/regi
 import { DEFAULT_OPTION_COLORS, MultipleChoiceSlideType, QuizMultipleChoiceSlideType } from '@/types/slide';
 
 import { ChartColumnBig, ChartPie, FileChartPie, Info } from 'lucide-react';
-
-//
-// src/components/creator/blocks/OptionsBlockSettings.tsx
-//
 
 interface OptionsBlockSettingsProps {
     slide: MultipleChoiceSlideType | QuizMultipleChoiceSlideType;

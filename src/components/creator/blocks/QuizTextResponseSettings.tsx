@@ -1,8 +1,4 @@
 //
-// src/components/creator/blocks/QuizTextResponseSettings.tsx
-// (NEW FILE)
-//
-
 'use client';
 
 import React from 'react';
@@ -15,35 +11,24 @@ import { Textarea } from '@/registry/new-york-v4/ui/textarea';
 import { QuizTextResponseSlideType } from '@/types/slide';
 
 //
-// src/components/creator/blocks/QuizTextResponseSettings.tsx
-// (NEW FILE)
-//
-
-//
-// src/components/creator/blocks/QuizTextResponseSettings.tsx
-// (NEW FILE)
-//
 
 interface QuizTextResponseSettingsProps {
     slide: QuizTextResponseSlideType;
     updateSlide: (id: string, updates: Partial<QuizTextResponseSlideType>) => void;
     onClose: () => void;
 }
-
 const QuizTextResponseSettings: React.FC<QuizTextResponseSettingsProps> = ({ slide, updateSlide, onClose }) => {
     const handleAddAnswer = () => {
         const updatedAnswers = [...slide.correctAnswers, 'New Answer'];
         updateSlide(slide.id, { correctAnswers: updatedAnswers });
     };
-
     const handleAnswerChange = (index: number, value: string) => {
         const updatedAnswers = [...slide.correctAnswers];
         updatedAnswers[index] = value;
         updateSlide(slide.id, { correctAnswers: updatedAnswers });
     };
-
     const handleRemoveAnswer = (index: number) => {
-        if (slide.correctAnswers.length <= 1) return; // Must have at least one answer
+        if (slide.correctAnswers.length <= 1) return;
         const updatedAnswers = slide.correctAnswers.filter((_, i) => i !== index);
         updateSlide(slide.id, { correctAnswers: updatedAnswers });
     };
@@ -56,7 +41,6 @@ const QuizTextResponseSettings: React.FC<QuizTextResponseSettingsProps> = ({ sli
                     <Icon name='X' size={16} />
                 </Button>
             </div>
-
             <div className='space-y-2 border-t pt-4'>
                 <Label>Correct Answer(s)</Label>
                 <p className='text-xs text-gray-500'>Participant answers must be an exact match (case-insensitive).</p>
@@ -82,7 +66,6 @@ const QuizTextResponseSettings: React.FC<QuizTextResponseSettingsProps> = ({ sli
                     Add another answer
                 </Button>
             </div>
-
             <div className='space-y-2 border-t pt-4'>
                 <Label htmlFor='timerDuration'>Seconds to Answer</Label>
                 <Input
@@ -95,5 +78,4 @@ const QuizTextResponseSettings: React.FC<QuizTextResponseSettingsProps> = ({ sli
         </div>
     );
 };
-
 export { QuizTextResponseSettings };

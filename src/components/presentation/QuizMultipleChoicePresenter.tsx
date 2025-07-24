@@ -29,7 +29,6 @@ export const QuizMultipleChoicePresenter: React.FC<QuizMultipleChoicePresenterPr
     const responses = liveResults || slide.responses || {};
     const totalVotes = useMemo(() => Object.values(responses).reduce((sum, count) => sum + count, 0), [responses]);
     const hasImage = !!slide.mainImageUrl;
-    // View for when there is NO image on the slide initially
     const InstructionsView = (
         <div className='flex h-full w-full flex-col items-center justify-center p-12 text-center'>
             <h1 className='text-4xl font-bold' style={{ color: slide.question.color || slide.textColor }}>
@@ -42,17 +41,14 @@ export const QuizMultipleChoicePresenter: React.FC<QuizMultipleChoicePresenterPr
             </Button>
         </div>
     );
-
-    // View for when there IS an image. The PresenterWrapper will show the image.
     const ImageViewOnly = (
         <div className='relative h-full w-full'>
-            {/* This div is intentionally empty. The image is rendered by the parent wrapper. */}
+            {}
             <div className='absolute right-5 bottom-5 z-20 rounded-md bg-black/50 p-2 text-sm text-white'>
                 Press Enter to start quiz
             </div>
         </div>
     );
-
     const GetReadyView = (
         <div className='flex h-full w-full flex-col items-center justify-center p-12 text-center'>
             <h1 className='mb-8 text-4xl font-bold' style={{ color: slide.question.color || slide.textColor }}>
@@ -62,11 +58,10 @@ export const QuizMultipleChoicePresenter: React.FC<QuizMultipleChoicePresenterPr
             <h2 className='mt-8 text-4xl font-semibold'>Get Ready!</h2>
         </div>
     );
-
     const InteractionView = (
         <div className='flex h-full w-full flex-col items-center justify-start gap-8 p-12'>
             <div className='flex w-full items-center justify-between'>
-                <div style={{ width: 100 }} /> {/* Spacer */}
+                <div style={{ width: 100 }} /> {}
                 <h1
                     className='text-center text-4xl font-bold'
                     style={{ color: slide.question.color || slide.textColor }}>
@@ -77,13 +72,11 @@ export const QuizMultipleChoicePresenter: React.FC<QuizMultipleChoicePresenterPr
                     <span>{timeLeft}</span>
                 </div>
             </div>
-
             <div className='flex w-full flex-grow items-center justify-center'>
                 <p className='text-2xl opacity-50'>{totalVotes} answers</p>
             </div>
         </div>
     );
-
     const ResultsView = (
         <div className='flex h-full w-full flex-col items-center justify-start gap-8 p-12'>
             <h1 className='text-center text-4xl font-bold' style={{ color: slide.question.color || slide.textColor }}>
@@ -131,16 +124,12 @@ export const QuizMultipleChoicePresenter: React.FC<QuizMultipleChoicePresenterPr
             </div>
         </div>
     );
-
     const renderContent = () => {
-        // This is the core logic change. If it's the instruction phase AND there's an image,
-        // show only the image view. Otherwise, proceed with the normal phase logic.
         if (phase === 'INSTRUCTIONS' && hasImage) {
             return ImageViewOnly;
         }
-
         switch (phase) {
-            case 'INSTRUCTIONS': // This case now only runs if there is NO image
+            case 'INSTRUCTIONS':
                 return InstructionsView;
             case 'GET_READY':
                 return GetReadyView;

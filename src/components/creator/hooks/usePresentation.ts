@@ -1,7 +1,3 @@
-//
-// src/components/creator/hooks/usePresentation.ts
-//
-
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
@@ -17,17 +13,12 @@ import {
     TextResponseSlideType
 } from '@/types/slide';
 
-//
-// src/components/creator/hooks/usePresentation.ts
-//
-
 const LOCAL_STORAGE_KEY = 'farenhit-presentation-data';
 
 export const usePresentation = () => {
     const [slides, setSlides] = useState<Slide[] | null>(null);
     const [selectedSlideId, setSelectedSlideId] = useState<string | null>(null);
 
-    // Load from localStorage only on client
     useEffect(() => {
         if (typeof window === 'undefined') return;
 
@@ -46,7 +37,6 @@ export const usePresentation = () => {
             console.error('Failed to load or parse slides from localStorage', error);
         }
 
-        // Fallback to default slide
         const initialSlideId = crypto.randomUUID();
         const option1Id = crypto.randomUUID();
         const option2Id = crypto.randomUUID();
