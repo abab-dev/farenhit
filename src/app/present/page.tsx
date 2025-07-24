@@ -25,7 +25,8 @@ const PresentationPage = () => {
     const [isFullscreen, setIsFullscreen] = useState(false);
     const [socket, setSocket] = useState<Socket | null>(null);
     const [sessionCode, setSessionCode] = useState<string | null>(null);
-    const [liveResults, setLiveResults] = useState<Record<string, number>>({});
+
+    const [liveResults, setLiveResults] = useState<any>({});
     const [currentSlidePhase, setCurrentSlidePhase] = useState<SlidePhase>('INSTRUCTIONS');
     const [timeLeft, setTimeLeft] = useState<number | null>(null);
     const router = useRouter();
@@ -178,6 +179,7 @@ const PresentationPage = () => {
                         timeLeft={timeLeft}
                         onStart={startInteraction}
                         onStop={closeInteraction}
+                        liveResults={liveResults}
                     />
                 );
             case 'image':
@@ -194,9 +196,9 @@ const PresentationPage = () => {
     return (
         <div className='relative flex h-screen w-screen flex-col items-center justify-center overflow-hidden bg-gray-800'>
             {sessionCode && (
-                <div className='absolute top-4 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-black/50 px-1 py-1 text-center text-white'>
-                    <p className='text-sm tracking-widest uppercase'>Join at your-app.com</p>
-                    <p className='text-xl font-bold tracking-widest'>{sessionCode}</p>
+                <div className='absolute top-4 left-1/2 z-50 -translate-x-1/2 rounded-full bg-black/50 px-1 py-1 text-center text-white'>
+                    <span className='text-sm tracking-widest uppercase'>Join at your-app.com </span>
+                    <span className='text-lg font-bold tracking-widest'>{sessionCode}</span>
                 </div>
             )}
             <div className='relative h-full w-full'>{renderSlide(currentSlide)}</div>

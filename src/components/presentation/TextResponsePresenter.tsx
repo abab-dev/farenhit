@@ -15,6 +15,7 @@ interface TextResponsePresenterProps {
     timeLeft: number | null;
     onStart: () => void;
     onStop: () => void;
+    liveResults: any;
 }
 
 export const TextResponsePresenter: React.FC<TextResponsePresenterProps> = ({
@@ -22,7 +23,8 @@ export const TextResponsePresenter: React.FC<TextResponsePresenterProps> = ({
     phase,
     timeLeft,
     onStart,
-    onStop
+    onStop,
+    liveResults
 }) => {
     const InstructionsView = (
         <div className='flex h-full w-full flex-col items-center justify-center p-12 text-center'>
@@ -67,13 +69,26 @@ export const TextResponsePresenter: React.FC<TextResponsePresenterProps> = ({
 
     const ResultsView = (
         <div className='flex h-full w-full flex-col items-center p-12 text-center'>
-            <h1 className='text-4xl font-bold' style={{ color: slide.question.color || slide.textColor }}>
+            <h1 className='mb-8 text-4xl font-bold' style={{ color: slide.question.color || slide.textColor }}>
                 {slide.question.content}
             </h1>
-            <div className='mt-12 flex flex-grow flex-col items-center justify-center opacity-50'>
-                <MessageSquareQuote size={64} />
-                <p className='mt-4 text-2xl'>Final responses</p>
-                {/* TODO: Render actual live text responses here */}
+            <div className='w-full flex-grow overflow-y-auto'>
+                {Array.isArray(liveResults) && liveResults.length > 0 ? (
+                    <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'>
+                        {liveResults.map((response, index) => (
+                            <div
+                                key={index}
+                                className='flex items-center justify-center rounded-lg bg-black/30 p-4 text-left text-lg'>
+                                {response}
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                    <div className='flex h-full flex-col items-center justify-center opacity-50'>
+                        <MessageSquareQuote size={64} />
+                        <p className='mt-4 text-2xl'>No responses were received.</p>
+                    </div>
+                )}
             </div>
         </div>
     );

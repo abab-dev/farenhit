@@ -7,6 +7,7 @@ import { Slide } from '@/types/slide';
 
 import { GenericSlideParticipant } from './GenericSlideParticipant';
 import { MultipleChoiceParticipant } from './MultipleChoiceParticipant';
+import { TextResponseParticipant } from './TextResponseParticipant';
 import { Socket } from 'socket.io-client';
 
 interface ParticipantViewProps {
@@ -21,10 +22,11 @@ export const ParticipantView: React.FC<ParticipantViewProps> = ({ slide, socket,
         case 'multiple-choice':
             return <MultipleChoiceParticipant slide={slide} socket={socket} sessionCode={sessionCode} phase={phase} />;
 
+        case 'text-response':
+            return <TextResponseParticipant slide={slide} socket={socket} sessionCode={sessionCode} phase={phase} />;
         case 'text-content':
         case 'image':
         case 'video':
-        case 'text-response':
             return <GenericSlideParticipant slide={slide} />;
 
         default:
