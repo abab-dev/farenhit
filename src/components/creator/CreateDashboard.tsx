@@ -23,16 +23,12 @@ const CreatorDashboard: React.FC = () => {
         reorderSlides
     } = usePresentation();
     const selectedSlide = getSelectedSlide();
-
-    // The active selection now includes an optional fieldKey to specify which element is selected
     const [activeSelection, setActiveSelection] = useState({ type: 'slide', id: selectedSlideId, fieldKey: null });
     const [showSettingsPanel, setShowSettingsPanel] = useState(!!selectedSlide);
-
     React.useEffect(() => {
         setActiveSelection({ type: 'slide', id: selectedSlideId, fieldKey: null });
         setShowSettingsPanel(!!selectedSlide);
     }, [selectedSlideId]);
-
     const handleSavePresentation = useCallback(() => {
         if (slides.length === 0) {
             alert('There are no slides to save.');
@@ -67,7 +63,6 @@ const CreatorDashboard: React.FC = () => {
                     </Button>
                 </div>
             </div>
-
             {/* Main Content */}
             <div className='flex flex-grow overflow-hidden'>
                 {/* Left Sidebar */}
@@ -81,7 +76,6 @@ const CreatorDashboard: React.FC = () => {
                         onReorderSlides={reorderSlides}
                     />
                 </div>
-
                 {/* Central Slide Canvas */}
                 <div className='flex flex-grow flex-col items-center overflow-y-auto bg-gray-100 p-8'>
                     {selectedSlide ? (
@@ -94,7 +88,6 @@ const CreatorDashboard: React.FC = () => {
                                     setActiveSelection={setActiveSelection}
                                 />
                             </div>
-
                             <div className='mt-4 rounded-md border border-gray-300 bg-gray-100 p-2'>
                                 <Input
                                     placeholder='Speaker notes'
@@ -109,7 +102,6 @@ const CreatorDashboard: React.FC = () => {
                     )}
                 </div>
             </div>
-
             {/* Floating Contextual Settings Panel */}
             {activeSelection.id && selectedSlide && (
                 <ContextualSettingsPanel
@@ -122,5 +114,4 @@ const CreatorDashboard: React.FC = () => {
         </div>
     );
 };
-
 export default CreatorDashboard;

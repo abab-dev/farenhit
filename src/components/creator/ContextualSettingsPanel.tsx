@@ -1,7 +1,3 @@
-//
-// src/components/creator/ContextualSettingsPanel.tsx
-//
-
 'use client';
 
 import React from 'react';
@@ -19,17 +15,12 @@ import { QuizTextResponseSettings } from './blocks/QuizTextResponseSettings';
 import { TextResponseSettings } from './blocks/TextResponseSettings';
 import { GlobalSlideSettings } from './editors/GlobalSlideSettings';
 
-//
-// src/components/creator/ContextualSettingsPanel.tsx
-//
-
 interface ContextualSettingsPanelProps {
     slide: Slide;
     updateSlide: (id: string, updates: Partial<Slide>) => void;
     activeSelection: { type: string; id: string | null; fieldKey?: string | null };
     setActiveSelection: (selection: { type: string; id: string | null; fieldKey?: string | null }) => void;
 }
-
 const ContextualSettingsPanel: React.FC<ContextualSettingsPanelProps> = ({
     slide,
     updateSlide,
@@ -37,9 +28,7 @@ const ContextualSettingsPanel: React.FC<ContextualSettingsPanelProps> = ({
     setActiveSelection
 }) => {
     if (!activeSelection.id || !slide) return null;
-
     const handleClose = () => setActiveSelection({ type: '', id: null, fieldKey: null });
-
     const renderSettings = () => {
         if (
             activeSelection.type === 'text-line-block' &&
@@ -54,7 +43,6 @@ const ContextualSettingsPanel: React.FC<ContextualSettingsPanelProps> = ({
                 />
             );
         }
-
         if (
             activeSelection.type === 'text-line-block' &&
             activeSelection.fieldKey === 'question' &&
@@ -68,7 +56,6 @@ const ContextualSettingsPanel: React.FC<ContextualSettingsPanelProps> = ({
                 />
             );
         }
-
         switch (activeSelection.type) {
             case 'options-block':
                 if (slide.type === 'multiple-choice' || slide.type === 'quiz-multiple-choice') {
@@ -81,7 +68,6 @@ const ContextualSettingsPanel: React.FC<ContextualSettingsPanelProps> = ({
                     );
                 }
                 break;
-
             case 'slide':
             case 'text-line-block':
             default:
@@ -97,5 +83,4 @@ const ContextualSettingsPanel: React.FC<ContextualSettingsPanelProps> = ({
         </div>
     );
 };
-
 export { ContextualSettingsPanel };

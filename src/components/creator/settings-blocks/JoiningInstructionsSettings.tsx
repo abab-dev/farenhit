@@ -1,4 +1,3 @@
-// components/creator/settings-blocks/JoiningInstructionsSettings.tsx
 'use client';
 
 import React from 'react';
@@ -12,17 +11,10 @@ import { Switch } from '@/registry/new-york-v4/ui/switch';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/registry/new-york-v4/ui/tooltip';
 import { Slide } from '@/types/slide';
 
-// components/creator/settings-blocks/JoiningInstructionsSettings.tsx
-
-// components/creator/settings-blocks/JoiningInstructionsSettings.tsx
-
-// components/creator/settings-blocks/JoiningInstructionsSettings.tsx
-
 interface JoiningInstructionsSettingsProps {
     slide: Slide;
     updateSlide: (id: string, updates: Partial<Slide>) => void;
 }
-
 const JoiningInstructionsSettings: React.FC<JoiningInstructionsSettingsProps> = ({ slide, updateSlide }) => {
     return (
         <div className='space-y-4 border-b pb-4'>
@@ -70,5 +62,4 @@ const JoiningInstructionsSettings: React.FC<JoiningInstructionsSettingsProps> = 
         </div>
     );
 };
-
 export { JoiningInstructionsSettings };

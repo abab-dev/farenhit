@@ -1,5 +1,3 @@
-//
-
 'use client';
 
 import React from 'react';
@@ -18,8 +16,6 @@ import { NewSlideType, Slide } from '@/types/slide';
 
 import { CheckSquare, FileText, HelpCircle, Image as ImageIcon, Video as VideoIcon } from 'lucide-react';
 
-//
-
 interface SlideListPanelProps {
     slides: Slide[];
     selectedSlideId: string | null;
@@ -28,7 +24,6 @@ interface SlideListPanelProps {
     onDeleteSlide: (id: string) => void;
     onReorderSlides: (oldIndex: number, newIndex: number) => void;
 }
-
 const SlideListPanel: React.FC<SlideListPanelProps> = ({
     slides,
     selectedSlideId,
@@ -39,15 +34,12 @@ const SlideListPanel: React.FC<SlideListPanelProps> = ({
 }) => {
     const dragItem = React.useRef<number | null>(null);
     const dragOverItem = React.useRef<number | null>(null);
-
     const handleDragStart = (e: React.DragEvent, index: number) => {
         dragItem.current = index;
     };
-
     const handleDragEnter = (e: React.DragEvent, index: number) => {
         dragOverItem.current = index;
     };
-
     const handleDrop = () => {
         if (dragItem.current !== null && dragOverItem.current !== null) {
             onReorderSlides(dragItem.current, dragOverItem.current);
@@ -55,7 +47,6 @@ const SlideListPanel: React.FC<SlideListPanelProps> = ({
         dragItem.current = null;
         dragOverItem.current = null;
     };
-
     const handleDragEnd = () => {
         dragItem.current = null;
         dragOverItem.current = null;
@@ -102,7 +93,6 @@ const SlideListPanel: React.FC<SlideListPanelProps> = ({
                     </DropdownMenuItem>
                 </DropdownMenuContent>
             </DropdownMenu>
-
             <div className='h-[80vh] space-y-2 overflow-y-auto'>
                 {slides.map((slide, index) => (
                     <div
@@ -121,9 +111,7 @@ const SlideListPanel: React.FC<SlideListPanelProps> = ({
                         )}
                         onClick={() => onSelectSlide(slide.id)}>
                         <span className='font-medium text-gray-500'>{index + 1}</span>
-
                         <div className='min-w-0 flex-1 truncate text-sm'>{slide.title || `Untitled ${slide.type}`}</div>
-
                         <Button
                             variant='ghost'
                             size='sm'
@@ -140,5 +128,4 @@ const SlideListPanel: React.FC<SlideListPanelProps> = ({
         </div>
     );
 };
-
 export { SlideListPanel };
