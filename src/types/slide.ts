@@ -16,6 +16,7 @@ interface BaseSlide {
     speakerNotes?: string;
     backgroundColor?: string;
     textColor?: string;
+    backgroundImageUrl?: string;
     showInstructionsBar?: boolean;
     showQrCode?: boolean;
     mainImageUrl?: string;

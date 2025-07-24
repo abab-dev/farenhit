@@ -12,13 +12,19 @@ export const PresenterWrapper: React.FC<PresenterWrapperProps> = ({ slide, child
     const imageLayout = slide.imageLayout || 'behind';
     const isSideLayout = hasImage && (imageLayout === 'left' || imageLayout === 'right');
 
+    const wrapperStyle: React.CSSProperties = {
+        backgroundColor: slide.backgroundColor || '#ffffff',
+        color: slide.textColor || '#000000'
+    };
+
+    if (slide.backgroundImageUrl) {
+        wrapperStyle.backgroundImage = `url(${slide.backgroundImageUrl})`;
+        wrapperStyle.backgroundSize = 'cover';
+        wrapperStyle.backgroundPosition = 'center';
+    }
+
     return (
-        <div
-            className='relative h-full w-full'
-            style={{
-                backgroundColor: slide.backgroundColor || '#ffffff',
-                color: slide.textColor || '#000000'
-            }}>
+        <div className='relative h-full w-full' style={wrapperStyle}>
             {hasImage && imageLayout === 'behind' && (
                 <div className='absolute inset-0 z-0'>
                     <img src={slide.mainImageUrl} alt='' className='h-full w-full object-cover opacity-20' />

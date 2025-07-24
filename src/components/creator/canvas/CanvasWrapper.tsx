@@ -13,13 +13,21 @@ interface CanvasWrapperProps {
 }
 
 const CanvasWrapper: React.FC<CanvasWrapperProps> = ({ slide, setActiveSelection, children }) => {
+    const wrapperStyle: React.CSSProperties = {
+        backgroundColor: slide.backgroundColor || '#ffffff',
+        color: slide.textColor || '#000000'
+    };
+
+    if (slide.backgroundImageUrl) {
+        wrapperStyle.backgroundImage = `url(${slide.backgroundImageUrl})`;
+        wrapperStyle.backgroundSize = 'cover';
+        wrapperStyle.backgroundPosition = 'center';
+    }
+
     return (
         <div
-            className='h-full w-full'
-            style={{
-                backgroundColor: slide.backgroundColor || '#ffffff',
-                color: slide.textColor || '#000000'
-            }}
+            className='relative h-full w-full'
+            style={wrapperStyle}
             onClick={() => setActiveSelection({ type: 'slide', id: slide.id, fieldKey: null })}>
             <SlideImageWrapper slide={slide}>{children}</SlideImageWrapper>
         </div>
