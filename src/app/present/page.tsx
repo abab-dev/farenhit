@@ -17,6 +17,8 @@ import { Socket, io } from 'socket.io-client';
 
 const LOCAL_STORAGE_KEY = 'farenhit-presentation-data';
 
+export type SlidePhase = 'INSTRUCTIONS' | 'INTERACTION' | 'RESULTS';
+
 const PresentationPage = () => {
     const [slides, setSlides] = useState<Slide[]>([]);
     const [currentIndex, setCurrentIndex] = useState(0);
@@ -24,7 +26,31 @@ const PresentationPage = () => {
     const [socket, setSocket] = useState<Socket | null>(null);
     const [sessionCode, setSessionCode] = useState<string | null>(null);
     const [liveResults, setLiveResults] = useState<Record<string, number>>({});
+    const [currentSlidePhase, setCurrentSlidePhase] = useState<SlidePhase>('INSTRUCTIONS');
+    const [timeLeft, setTimeLeft] = useState<number | null>(null);
     const router = useRouter();
+
+    const currentSlide = slides[currentIndex];
+
+    const closeInteraction = useCallback(() => {
+        if (currentSlidePhase !== 'INTERACTION') return;
+        setCurrentSlidePhase('RESULTS');
+        setTimeLeft(null);
+        if (socket && sessionCode) {
+            socket.emit('presenter:close_interaction', { sessionCode });
+        }
+    }, [currentSlidePhase, socket, sessionCode]);
+
+    useEffect(() => {
+        if (timeLeft === null) return;
+        if (timeLeft > 0) {
+            const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
+
+            return () => clearTimeout(timer);
+        } else if (timeLeft === 0) {
+            closeInteraction();
+        }
+    }, [timeLeft, closeInteraction]);
 
     useEffect(() => {
         try {
@@ -71,6 +97,8 @@ const PresentationPage = () => {
             if (newIndex >= 0 && newIndex < slides.length && newIndex !== currentIndex) {
                 setCurrentIndex(newIndex);
                 setLiveResults({});
+                setCurrentSlidePhase('INSTRUCTIONS');
+                setTimeLeft(null);
                 if (socket && sessionCode) {
                     socket.emit('presenter:navigate', { sessionCode, newIndex });
                 }
@@ -79,6 +107,21 @@ const PresentationPage = () => {
         [slides.length, currentIndex, socket, sessionCode]
     );
 
+    const startInteraction = useCallback(() => {
+        if (currentSlidePhase !== 'INSTRUCTIONS' || !currentSlide) return;
+        setCurrentSlidePhase('INTERACTION');
+        if (
+            (currentSlide.type === 'multiple-choice' || currentSlide.type === 'text-response') &&
+            currentSlide.isTimed &&
+            currentSlide.timerDuration
+        ) {
+            setTimeLeft(currentSlide.timerDuration);
+        }
+        if (socket && sessionCode) {
+            socket.emit('presenter:start_interaction', { sessionCode });
+        }
+    }, [currentSlidePhase, currentSlide, socket, sessionCode]);
+
     const goToNextSlide = useCallback(() => navigateTo(currentIndex + 1), [currentIndex, navigateTo]);
     const goToPrevSlide = useCallback(() => navigateTo(currentIndex - 1), [currentIndex, navigateTo]);
 
@@ -86,12 +129,13 @@ const PresentationPage = () => {
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'ArrowRight') goToNextSlide();
             else if (event.key === 'ArrowLeft') goToPrevSlide();
+            else if (event.key === 'Enter' && currentSlidePhase === 'INSTRUCTIONS') startInteraction();
             else if (event.key === 'Escape') router.push('/');
         };
         window.addEventListener('keydown', handleKeyDown);
 
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [goToNextSlide, goToPrevSlide, router]);
+    }, [goToNextSlide, goToPrevSlide, router, currentSlidePhase, startInteraction]);
 
     const toggleFullscreen = () => {
         if (!document.fullscreenElement) document.documentElement.requestFullscreen();
@@ -105,7 +149,6 @@ const PresentationPage = () => {
         return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
     }, []);
 
-    const currentSlide = slides[currentIndex];
     if (!currentSlide) {
         return (
             <div className='flex h-screen w-screen items-center justify-center bg-gray-900 text-white'>
@@ -117,9 +160,26 @@ const PresentationPage = () => {
     const renderSlide = (slide: Slide) => {
         switch (slide.type) {
             case 'multiple-choice':
-                return <MultipleChoicePresenter slide={slide} liveResults={liveResults} />;
+                return (
+                    <MultipleChoicePresenter
+                        slide={slide}
+                        liveResults={liveResults}
+                        phase={currentSlidePhase}
+                        timeLeft={timeLeft}
+                        onStart={startInteraction}
+                        onStop={closeInteraction}
+                    />
+                );
             case 'text-response':
-                return <TextResponsePresenter slide={slide} />;
+                return (
+                    <TextResponsePresenter
+                        slide={slide}
+                        phase={currentSlidePhase}
+                        timeLeft={timeLeft}
+                        onStart={startInteraction}
+                        onStop={closeInteraction}
+                    />
+                );
             case 'image':
                 return <ImagePresenter slide={slide} />;
             case 'video':
@@ -134,9 +194,9 @@ const PresentationPage = () => {
     return (
         <div className='relative flex h-screen w-screen flex-col items-center justify-center overflow-hidden bg-gray-800'>
             {sessionCode && (
-                <div className='absolute top-4 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-black/50 px-6 py-3 text-center text-white'>
+                <div className='absolute top-4 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-black/50 px-1 py-1 text-center text-white'>
                     <p className='text-sm tracking-widest uppercase'>Join at your-app.com</p>
-                    <p className='text-4xl font-bold tracking-widest'>{sessionCode}</p>
+                    <p className='text-xl font-bold tracking-widest'>{sessionCode}</p>
                 </div>
             )}
             <div className='relative h-full w-full'>{renderSlide(currentSlide)}</div>

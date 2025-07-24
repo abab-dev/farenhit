@@ -158,6 +158,26 @@ const OptionsBlockSettings: React.FC<OptionsBlockSettingsProps> = ({ slide, upda
                     onCheckedChange={(checked) => updateSlide(slide.id, { selectMultipleOptions: checked })}
                 />
             </div>
+
+            <div className='flex items-center justify-between border-t pt-4'>
+                <Label htmlFor='isTimed'>Enable Timer</Label>
+                <Switch
+                    id='isTimed'
+                    checked={slide.isTimed}
+                    onCheckedChange={(checked) => updateSlide(slide.id, { isTimed: checked })}
+                />
+            </div>
+            {slide.isTimed && (
+                <div className='space-y-2'>
+                    <Label htmlFor='timerDuration'>Timer Duration (seconds)</Label>
+                    <Input
+                        id='timerDuration'
+                        type='number'
+                        value={slide.timerDuration || 30}
+                        onChange={(e) => updateSlide(slide.id, { timerDuration: parseInt(e.target.value, 10) })}
+                    />
+                </div>
+            )}
         </div>
     );
 };

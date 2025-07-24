@@ -2,6 +2,7 @@
 
 import React from 'react';
 
+import { SlidePhase } from '@/app/present/page';
 import { Slide } from '@/types/slide';
 
 import { GenericSlideParticipant } from './GenericSlideParticipant';
@@ -12,12 +13,13 @@ interface ParticipantViewProps {
     slide: Slide;
     socket: Socket;
     sessionCode: string;
+    phase: SlidePhase;
 }
 
-export const ParticipantView: React.FC<ParticipantViewProps> = ({ slide, socket, sessionCode }) => {
+export const ParticipantView: React.FC<ParticipantViewProps> = ({ slide, socket, sessionCode, phase }) => {
     switch (slide.type) {
         case 'multiple-choice':
-            return <MultipleChoiceParticipant slide={slide} socket={socket} sessionCode={sessionCode} />;
+            return <MultipleChoiceParticipant slide={slide} socket={socket} sessionCode={sessionCode} phase={phase} />;
 
         case 'text-content':
         case 'image':

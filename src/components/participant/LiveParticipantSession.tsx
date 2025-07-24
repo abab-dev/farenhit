@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
+import { SlidePhase } from '@/app/present/page';
 import { Slide } from '@/types/slide';
 
 import { ParticipantView } from './ParticipantView';
@@ -12,6 +13,7 @@ interface LiveParticipantSessionProps {
 
 export const LiveParticipantSession: React.FC<LiveParticipantSessionProps> = ({ socket, sessionCode }) => {
     const [currentSlide, setCurrentSlide] = useState<Slide | null>(null);
+    const [currentPhase, setCurrentPhase] = useState<SlidePhase>('INSTRUCTIONS');
 
     useEffect(() => {
         socket.emit('participant:join', { sessionCode });
@@ -19,9 +21,16 @@ export const LiveParticipantSession: React.FC<LiveParticipantSessionProps> = ({ 
         const handleSlideUpdate = (slideData: Slide) => {
             console.log('Received slide update:', slideData);
             setCurrentSlide(slideData);
+            setCurrentPhase('INSTRUCTIONS');
+        };
+
+        const handlePhaseUpdate = (phaseData: SlidePhase) => {
+            console.log('Received phase update:', phaseData);
+            setCurrentPhase(phaseData);
         };
 
         socket.on('slide:update', handleSlideUpdate);
+        socket.on('session:phase_update', handlePhaseUpdate);
 
         const handleError = (error: { message: string }) => {
             console.error('Server error:', error.message);
@@ -31,6 +40,7 @@ export const LiveParticipantSession: React.FC<LiveParticipantSessionProps> = ({ 
 
         return () => {
             socket.off('slide:update', handleSlideUpdate);
+            socket.off('session:phase_update', handlePhaseUpdate);
             socket.off('error', handleError);
         };
     }, [socket, sessionCode]);
@@ -45,7 +55,7 @@ export const LiveParticipantSession: React.FC<LiveParticipantSessionProps> = ({ 
 
     return (
         <div className='h-screen w-screen'>
-            <ParticipantView slide={currentSlide} socket={socket} sessionCode={sessionCode} />
+            <ParticipantView slide={currentSlide} socket={socket} sessionCode={sessionCode} phase={currentPhase} />
         </div>
     );
 };

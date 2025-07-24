@@ -35,12 +35,16 @@ export interface MultipleChoiceSlideType extends BaseSlide {
     visualizationType: MultipleChoiceVisualizationType;
     showResponsesAsPercentage?: boolean;
     responses?: { [optionId: string]: number };
+    isTimed?: boolean;
+    timerDuration?: number;
 }
 
 export interface TextResponseSlideType extends BaseSlide {
     type: 'text-response';
     question: TextLineData;
     placeholder?: string;
+    isTimed?: boolean;
+    timerDuration?: number;
 }
 
 export interface ImageContentSlideType extends BaseSlide {

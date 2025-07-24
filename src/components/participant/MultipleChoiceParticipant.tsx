@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 
+import { SlidePhase } from '@/app/present/page';
 import { Button } from '@/registry/new-york-v4/ui/button';
 import { MultipleChoiceSlideType } from '@/types/slide';
 
@@ -11,9 +12,15 @@ interface MultipleChoiceParticipantProps {
     slide: MultipleChoiceSlideType;
     socket: Socket;
     sessionCode: string;
+    phase: SlidePhase;
 }
 
-export const MultipleChoiceParticipant: React.FC<MultipleChoiceParticipantProps> = ({ slide, socket, sessionCode }) => {
+export const MultipleChoiceParticipant: React.FC<MultipleChoiceParticipantProps> = ({
+    slide,
+    socket,
+    sessionCode,
+    phase
+}) => {
     const [voted, setVoted] = useState<string | null>(null);
 
     const handleVote = (optionId: string) => {
@@ -32,19 +39,24 @@ export const MultipleChoiceParticipant: React.FC<MultipleChoiceParticipantProps>
         wrapperStyle.backgroundPosition = 'center';
     }
 
-    return (
-        <div className='relative flex h-full w-full flex-col items-center justify-center p-8' style={wrapperStyle}>
-            <div className='absolute inset-0 bg-black/50' />
-            <div className='relative z-10 flex w-full flex-col items-center justify-center text-center'>
-                <h1 className='mb-8 text-3xl font-bold' style={{ color: slide.question.color || wrapperStyle.color }}>
-                    {slide.question.content}
-                </h1>
-                {voted ? (
-                    <div>
-                        <h2 className='text-2xl font-semibold text-green-400'>Thanks for voting!</h2>
-                        <p className='mt-2 text-gray-300'>Look at the main screen for the results.</p>
-                    </div>
-                ) : (
+    const renderContent = () => {
+        if (voted || phase === 'RESULTS') {
+            return (
+                <div className='text-center'>
+                    <h2 className='text-2xl font-semibold text-green-400'>Thanks for voting!</h2>
+                    <p className='mt-2 text-gray-300'>Look at the main screen for the results.</p>
+                </div>
+            );
+        }
+
+        if (phase === 'INTERACTION') {
+            return (
+                <>
+                    <h1
+                        className='mb-8 text-3xl font-bold'
+                        style={{ color: slide.question.color || wrapperStyle.color }}>
+                        {slide.question.content}
+                    </h1>
                     <div className='grid w-full max-w-md grid-cols-1 gap-4 md:grid-cols-2'>
                         {slide.options.map((option) => (
                             <Button
@@ -56,7 +68,24 @@ export const MultipleChoiceParticipant: React.FC<MultipleChoiceParticipantProps>
                             </Button>
                         ))}
                     </div>
-                )}
+                </>
+            );
+        }
+
+        // phase === 'INSTRUCTIONS'
+        return (
+            <div className='text-center'>
+                <h2 className='text-2xl font-semibold'>Get ready to answer...</h2>
+                <p className='mt-2 text-gray-300'>The question will appear here shortly.</p>
+            </div>
+        );
+    };
+
+    return (
+        <div className='relative flex h-full w-full flex-col items-center justify-center p-8' style={wrapperStyle}>
+            <div className='absolute inset-0 bg-black/50' />
+            <div className='relative z-10 flex w-full flex-col items-center justify-center text-center'>
+                {renderContent()}
             </div>
         </div>
     );
