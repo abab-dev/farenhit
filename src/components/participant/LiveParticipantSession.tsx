@@ -1,4 +1,3 @@
-// src/components/participant/LiveParticipantSession.tsx
 import React, { useEffect, useState } from 'react';
 
 import { Slide } from '@/types/slide';
@@ -15,7 +14,6 @@ export const LiveParticipantSession: React.FC<LiveParticipantSessionProps> = ({ 
     const [currentSlide, setCurrentSlide] = useState<Slide | null>(null);
 
     useEffect(() => {
-        // Emit join event when component mounts
         socket.emit('participant:join', { sessionCode });
 
         const handleSlideUpdate = (slideData: Slide) => {
@@ -27,17 +25,15 @@ export const LiveParticipantSession: React.FC<LiveParticipantSessionProps> = ({ 
 
         const handleError = (error: { message: string }) => {
             console.error('Server error:', error.message);
-            // You could show an error message to the user here
         };
 
         socket.on('error', handleError);
 
-        // Clean up the listeners when the component unmounts
         return () => {
             socket.off('slide:update', handleSlideUpdate);
             socket.off('error', handleError);
         };
-    }, [socket, sessionCode]); // Added sessionCode as dependency
+    }, [socket, sessionCode]);
 
     if (!currentSlide) {
         return (
