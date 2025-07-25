@@ -39,7 +39,7 @@ export const MultipleChoicePresenter: React.FC<MultipleChoicePresenterProps> = (
                 {slide.question.content}
             </h1>
             <div className='flex-grow' />
-            <Button onClick={onStart} size='lg' className='bg-green-600 hover:bg-green-700'>
+            <Button onClick={onStart} size='lg' className='bg-primary text-primary-foreground hover:bg-primary/90'>
                 <Play className='mr-2 h-6 w-6' />
                 Start Quiz
             </Button>
@@ -49,7 +49,10 @@ export const MultipleChoicePresenter: React.FC<MultipleChoicePresenterProps> = (
     const InteractionView = (
         <div className='flex h-full w-full flex-col items-center justify-start gap-8 p-12'>
             <div className='flex w-full items-center justify-between'>
-                <Button onClick={onStop} variant='destructive' size='sm'>
+                <Button
+                    onClick={onStop}
+                    className='bg-destructive text-destructive-foreground hover:bg-destructive/90'
+                    size='sm'>
                     <XCircle className='mr-2 h-4 w-4' />
                     Stop
                 </Button>
@@ -59,7 +62,7 @@ export const MultipleChoicePresenter: React.FC<MultipleChoicePresenterProps> = (
                     {slide.question.content}
                 </h1>
                 {timeLeft !== null ? (
-                    <div className='flex items-center gap-2 rounded-full bg-black/20 px-4 py-2 text-2xl font-bold'>
+                    <div className='flex items-center gap-2 rounded-full bg-black/20 px-4 py-2 text-2xl font-bold text-white'>
                         <Timer />
                         <span>{timeLeft}</span>
                     </div>
@@ -83,14 +86,14 @@ export const MultipleChoicePresenter: React.FC<MultipleChoicePresenterProps> = (
                             <div key={option.id} className='flex flex-col items-center'>
                                 <div className='mb-2 text-xl font-semibold'>{votes}</div>
                                 <div
-                                    className='relative flex h-48 w-full items-end justify-center rounded-lg'
-                                    style={{ backgroundColor: `${option.color || '#E0E0E0'}40` }}>
+                                    className='bg-muted/50 relative flex h-48 w-full items-end justify-center rounded-lg'
+                                    style={{ color: option.color }}>
                                     {slide.visualizationType === 'bars' && (
                                         <div
                                             className='w-4/5 rounded-t-md transition-all duration-500'
                                             style={{
                                                 height: `${percentage}%`,
-                                                backgroundColor: option.color || '#663399'
+                                                backgroundColor: option.color || 'var(--primary)'
                                             }}
                                         />
                                     )}
@@ -127,19 +130,19 @@ export const MultipleChoicePresenter: React.FC<MultipleChoicePresenterProps> = (
                             <div
                                 key={option.id}
                                 className={cn(
-                                    'flex flex-col items-center rounded-lg p-4',
-                                    isCorrect && 'bg-green-500/30'
+                                    'flex flex-col items-center rounded-lg p-4 transition-all',
+                                    isCorrect && 'bg-primary/20 ring-primary ring-2'
                                 )}>
                                 <div className='mb-2 text-xl font-semibold'>{votes}</div>
                                 <div
-                                    className='relative flex h-48 w-full items-end justify-center rounded-lg'
-                                    style={{ backgroundColor: `${option.color || '#E0E0E0'}40` }}>
+                                    className='bg-muted/50 relative flex h-48 w-full items-end justify-center rounded-lg'
+                                    style={{ color: option.color }}>
                                     {slide.visualizationType === 'bars' && (
                                         <div
                                             className='w-4/5 rounded-t-md transition-all duration-500'
                                             style={{
                                                 height: `${percentage}%`,
-                                                backgroundColor: option.color || '#663399'
+                                                backgroundColor: option.color || 'var(--primary)'
                                             }}
                                         />
                                     )}

@@ -34,7 +34,7 @@ export const QuizTextResponsePresenter: React.FC<QuizTextResponsePresenterProps>
                 {slide.question.content}
             </h1>
             <div className='flex-grow' />
-            <Button onClick={onStart} size='lg' className='bg-green-600 hover:bg-green-700'>
+            <Button onClick={onStart} size='lg' className='bg-primary text-primary-foreground hover:bg-primary/90'>
                 <Play className='mr-2 h-6 w-6' />
                 Start Quiz
             </Button>
@@ -69,7 +69,7 @@ export const QuizTextResponsePresenter: React.FC<QuizTextResponsePresenterProps>
                     style={{ color: slide.question.color || slide.textColor }}>
                     {slide.question.content}
                 </h1>
-                <div className='flex items-center gap-2 rounded-full bg-black/20 px-4 py-2 text-2xl font-bold'>
+                <div className='flex items-center gap-2 rounded-full bg-black/20 px-4 py-2 text-2xl font-bold text-white'>
                     <Timer />
                     <span>{timeLeft}</span>
                 </div>
@@ -98,7 +98,7 @@ export const QuizTextResponsePresenter: React.FC<QuizTextResponsePresenterProps>
                                 <div
                                     key={index}
                                     className={`flex items-center justify-center rounded-lg p-4 text-left text-lg ${
-                                        isCorrect ? 'bg-green-500/30' : 'bg-black/30'
+                                        isCorrect ? 'bg-primary/20' : 'bg-muted'
                                     }`}>
                                     {response}
                                 </div>

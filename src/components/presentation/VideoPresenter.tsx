@@ -17,6 +17,7 @@ export const VideoPresenter: React.FC<VideoPresenterProps> = ({ slide }) => {
             const urlObj = new URL(url);
             if (urlObj.hostname.includes('youtube.com')) {
                 const videoId = urlObj.searchParams.get('v');
+
                 return videoId ? `https://www.youtube.com/embed/${videoId}?autoplay=1` : '';
             }
             if (urlObj.hostname.includes('youtu.be')) {
@@ -25,6 +26,7 @@ export const VideoPresenter: React.FC<VideoPresenterProps> = ({ slide }) => {
         } catch (error) {
             return '';
         }
+
         return url;
     };
 
@@ -49,11 +51,12 @@ export const VideoPresenter: React.FC<VideoPresenterProps> = ({ slide }) => {
                         allowFullScreen></iframe>
                 </div>
             ) : (
-                <div className='flex h-64 w-full max-w-4xl items-center justify-center rounded-lg border-2 border-dashed border-gray-400 bg-black/20 text-gray-400'>
+                <div className='border-border bg-muted text-muted-foreground flex h-64 w-full max-w-4xl items-center justify-center rounded-lg border-2 border-dashed'>
                     <p>Invalid or missing video URL.</p>
                 </div>
             )}
         </div>
     );
+
     return <PresenterWrapper slide={slide}>{Content}</PresenterWrapper>;
 };

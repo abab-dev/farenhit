@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { cn } from '@/lib/utils';
 import { Slide } from '@/types/slide';
 
 interface PresenterWrapperProps {
@@ -12,19 +13,23 @@ export const PresenterWrapper: React.FC<PresenterWrapperProps> = ({ slide, child
     const imageLayout = slide.imageLayout || 'behind';
     const isSideLayout = hasImage && (imageLayout === 'left' || imageLayout === 'right');
 
-    const wrapperStyle: React.CSSProperties = {
-        backgroundColor: slide.backgroundColor || '#ffffff',
-        color: slide.textColor || '#000000'
-    };
-
+    const style: React.CSSProperties = {};
+    if (slide.backgroundColor) style.backgroundColor = slide.backgroundColor;
+    if (slide.textColor) style.color = slide.textColor;
     if (slide.backgroundImageUrl) {
-        wrapperStyle.backgroundImage = `url(${slide.backgroundImageUrl})`;
-        wrapperStyle.backgroundSize = 'cover';
-        wrapperStyle.backgroundPosition = 'center';
+        style.backgroundImage = `url(${slide.backgroundImageUrl})`;
+        style.backgroundSize = 'cover';
+        style.backgroundPosition = 'center';
     }
 
     return (
-        <div className='relative h-full w-full' style={wrapperStyle}>
+        <div
+            className={cn(
+                'relative h-full w-full',
+                !slide.backgroundColor && 'bg-background',
+                !slide.textColor && 'text-foreground'
+            )}
+            style={style}>
             {hasImage && imageLayout === 'behind' && (
                 <div className='absolute inset-0 z-0'>
                     <img src={slide.mainImageUrl} alt='' className='h-full w-full object-cover opacity-20' />

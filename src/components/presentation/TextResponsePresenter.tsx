@@ -32,7 +32,7 @@ export const TextResponsePresenter: React.FC<TextResponsePresenterProps> = ({
                 {slide.question.content}
             </h1>
             <div className='flex-grow' />
-            <Button onClick={onStart} size='lg' className='bg-green-600 hover:bg-green-700'>
+            <Button onClick={onStart} size='lg' className='bg-primary text-primary-foreground hover:bg-primary/90'>
                 <Play className='mr-2 h-6 w-6' />
                 Start Question
             </Button>
@@ -42,7 +42,10 @@ export const TextResponsePresenter: React.FC<TextResponsePresenterProps> = ({
     const InteractionView = (
         <div className='flex h-full w-full flex-col items-center p-12 text-center'>
             <div className='flex w-full items-center justify-between'>
-                <Button onClick={onStop} variant='destructive' size='sm'>
+                <Button
+                    onClick={onStop}
+                    className='bg-destructive text-destructive-foreground hover:bg-destructive/90'
+                    size='sm'>
                     <XCircle className='mr-2 h-4 w-4' />
                     Stop
                 </Button>
@@ -52,7 +55,7 @@ export const TextResponsePresenter: React.FC<TextResponsePresenterProps> = ({
                     {slide.question.content}
                 </h1>
                 {timeLeft !== null ? (
-                    <div className='flex items-center gap-2 rounded-full bg-black/20 px-4 py-2 text-2xl font-bold'>
+                    <div className='flex items-center gap-2 rounded-full bg-black/20 px-4 py-2 text-2xl font-bold text-white'>
                         <Timer />
                         <span>{timeLeft}</span>
                     </div>
@@ -78,7 +81,7 @@ export const TextResponsePresenter: React.FC<TextResponsePresenterProps> = ({
                         {liveResults.map((response, index) => (
                             <div
                                 key={index}
-                                className='flex items-center justify-center rounded-lg bg-black/30 p-4 text-left text-lg'>
+                                className='bg-muted text-muted-foreground flex items-center justify-center rounded-lg p-4 text-left text-lg'>
                                 {response}
                             </div>
                         ))}

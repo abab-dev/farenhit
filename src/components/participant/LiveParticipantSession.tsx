@@ -47,7 +47,7 @@ export const LiveParticipantSession: React.FC<LiveParticipantSessionProps> = ({ 
 
     if (!currentSlide) {
         return (
-            <div className='flex h-screen w-screen items-center justify-center bg-gray-900 text-white'>
+            <div className='flex h-screen w-screen items-center justify-center bg-gray-900 text-gray-100'>
                 <p>Connected! Waiting for the presentation to start...</p>
             </div>
         );

@@ -35,7 +35,7 @@ export const QuizMultipleChoicePresenter: React.FC<QuizMultipleChoicePresenterPr
                 {slide.question.content}
             </h1>
             <div className='flex-grow' />
-            <Button onClick={onStart} size='lg' className='bg-green-600 hover:bg-green-700'>
+            <Button onClick={onStart} size='lg' className='bg-primary text-primary-foreground hover:bg-primary/90'>
                 <Play className='mr-2 h-6 w-6' />
                 Start Quiz
             </Button>
@@ -67,7 +67,7 @@ export const QuizMultipleChoicePresenter: React.FC<QuizMultipleChoicePresenterPr
                     style={{ color: slide.question.color || slide.textColor }}>
                     {slide.question.content}
                 </h1>
-                <div className='flex items-center gap-2 rounded-full bg-black/20 px-4 py-2 text-2xl font-bold'>
+                <div className='flex items-center gap-2 rounded-full bg-black/20 px-4 py-2 text-2xl font-bold text-white'>
                     <Timer />
                     <span>{timeLeft}</span>
                 </div>
@@ -98,19 +98,17 @@ export const QuizMultipleChoicePresenter: React.FC<QuizMultipleChoicePresenterPr
                                 key={option.id}
                                 className={cn(
                                     'flex flex-col items-center rounded-lg p-4 transition-all',
-                                    isCorrect ? 'bg-green-500/30 ring-2 ring-green-400' : 'opacity-50'
+                                    isCorrect ? 'bg-primary/20 ring-primary ring-2' : 'opacity-50'
                                 )}>
                                 <div className='mb-2 text-xl font-semibold'>
                                     {votes} ({percentage}%)
                                 </div>
-                                <div
-                                    className='relative flex h-48 w-full items-end justify-center rounded-lg'
-                                    style={{ backgroundColor: `${option.color || '#E0E0E0'}40` }}>
+                                <div className='bg-muted/50 relative flex h-48 w-full items-end justify-center rounded-lg'>
                                     <div
                                         className='w-4/5 rounded-t-md transition-all duration-500'
                                         style={{
                                             height: `${percentage}%`,
-                                            backgroundColor: option.color || '#663399'
+                                            backgroundColor: option.color || 'var(--primary)'
                                         }}
                                     />
                                 </div>

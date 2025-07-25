@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 
 import { SlidePhase } from '@/app/present/page';
+import { cn } from '@/lib/utils';
 import { Button } from '@/registry/new-york-v4/ui/button';
 import { QuizMultipleChoiceSlideType } from '@/types/slide';
 
@@ -42,22 +43,20 @@ export const QuizMultipleChoiceParticipant: React.FC<QuizMultipleChoiceParticipa
         setVoted(optionId);
     };
 
-    const wrapperStyle: React.CSSProperties = {
-        backgroundColor: slide.backgroundColor || '#1f2937',
-        color: slide.textColor || '#ffffff'
-    };
-
+    const style: React.CSSProperties = {};
+    if (slide.backgroundColor) style.backgroundColor = slide.backgroundColor;
+    if (slide.textColor) style.color = slide.textColor;
     if (slide.backgroundImageUrl) {
-        wrapperStyle.backgroundImage = `url(${slide.backgroundImageUrl})`;
-        wrapperStyle.backgroundSize = 'cover';
-        wrapperStyle.backgroundPosition = 'center';
+        style.backgroundImage = `url(${slide.backgroundImageUrl})`;
+        style.backgroundSize = 'cover';
+        style.backgroundPosition = 'center';
     }
 
     const renderContent = () => {
         if (isTimeUp) {
             return (
                 <div className='text-center'>
-                    <h2 className='text-2xl font-semibold text-red-400'>Time's up!</h2>
+                    <h2 className='text-destructive text-xl font-semibold md:text-2xl'>Time's up!</h2>
                     <p className='mt-2 text-gray-300'>Look at the main screen for the results.</p>
                 </div>
             );
@@ -66,7 +65,7 @@ export const QuizMultipleChoiceParticipant: React.FC<QuizMultipleChoiceParticipa
         if (voted) {
             return (
                 <div className='text-center'>
-                    <h2 className='text-2xl font-semibold text-green-400'>Your answer is locked in!</h2>
+                    <h2 className='text-xl font-semibold text-green-400 md:text-2xl'>Your answer is locked in!</h2>
                     <p className='mt-2 text-gray-300'>Look at the main screen for the results.</p>
                 </div>
             );
@@ -75,7 +74,7 @@ export const QuizMultipleChoiceParticipant: React.FC<QuizMultipleChoiceParticipa
         if (phase === 'RESULTS') {
             return (
                 <div className='text-center'>
-                    <h2 className='text-2xl font-semibold'>Voting has ended.</h2>
+                    <h2 className='text-xl font-semibold md:text-2xl'>Voting has ended.</h2>
                     <p className='mt-2 text-gray-300'>Look at the main screen for the results.</p>
                 </div>
             );
@@ -85,8 +84,8 @@ export const QuizMultipleChoiceParticipant: React.FC<QuizMultipleChoiceParticipa
             return (
                 <>
                     <h1
-                        className='mb-8 text-3xl font-bold'
-                        style={{ color: slide.question.color || wrapperStyle.color }}>
+                        className='mb-8 text-2xl font-bold md:text-3xl'
+                        style={{ color: slide.question.color || slide.textColor }}>
                         {slide.question.content}
                     </h1>
                     <div className='grid w-full max-w-md grid-cols-1 gap-4 md:grid-cols-2'>
@@ -94,8 +93,11 @@ export const QuizMultipleChoiceParticipant: React.FC<QuizMultipleChoiceParticipa
                             <Button
                                 key={option.id}
                                 onClick={() => handleVote(option.id)}
-                                style={{ backgroundColor: option.color || '#663399' }}
-                                className='h-24 text-xl text-white shadow-lg'>
+                                style={option.color ? { backgroundColor: option.color } : {}}
+                                className={cn(
+                                    'h-auto py-8 text-lg text-white shadow-lg transition-opacity hover:opacity-90 md:text-xl',
+                                    !option.color && 'bg-primary hover:bg-primary/90'
+                                )}>
                                 {option.text}
                             </Button>
                         ))}
@@ -106,7 +108,7 @@ export const QuizMultipleChoiceParticipant: React.FC<QuizMultipleChoiceParticipa
 
         return (
             <div className='text-center'>
-                <h2 className='text-2xl font-semibold'>Get ready to answer...</h2>
+                <h2 className='text-xl font-semibold md:text-2xl'>Get ready to answer...</h2>
                 <p className='mt-2 text-gray-300'>The question will appear here shortly.</p>
                 {slide.mainImageUrl && (
                     <p className='mt-4 text-sm text-gray-400'>Look at the main screen for the image.</p>
@@ -116,7 +118,11 @@ export const QuizMultipleChoiceParticipant: React.FC<QuizMultipleChoiceParticipa
     };
 
     return (
-        <div className='relative flex h-full w-full flex-col items-center justify-center p-8' style={wrapperStyle}>
+        <div
+            className={cn('relative flex h-full w-full flex-col items-center justify-center p-4 md:p-8', {
+                'bg-gray-900 text-white': !slide.backgroundColor
+            })}
+            style={style}>
             <div className='absolute inset-0 bg-black/50' />
             <div className='relative z-10 flex w-full flex-col items-center justify-center text-center'>
                 {renderContent()}
