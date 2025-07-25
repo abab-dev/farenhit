@@ -46,7 +46,7 @@ export const TextResponseParticipant: React.FC<TextResponseParticipantProps> = (
     const renderContent = () => {
         if (submitted || phase === 'RESULTS') {
             return (
-                <div className='text-center'>
+                <div className='bg-background text-foreground text-center'>
                     <h2 className='text-2xl font-semibold text-green-400'>Thanks for your response!</h2>
                     <p className='mt-2 text-gray-300'>Look at the main screen for the presentation.</p>
                 </div>
@@ -55,7 +55,7 @@ export const TextResponseParticipant: React.FC<TextResponseParticipantProps> = (
 
         if (phase === 'INTERACTION') {
             return (
-                <div className='flex w-full max-w-md flex-col items-center'>
+                <div className='bg-background text-foreground flex w-full max-w-md flex-col items-center'>
                     <h1
                         className='mb-8 text-center text-3xl font-bold'
                         style={{ color: slide.question.color || wrapperStyle.color }}>
@@ -90,7 +90,9 @@ export const TextResponseParticipant: React.FC<TextResponseParticipantProps> = (
     };
 
     return (
-        <div className='relative flex h-full w-full flex-col items-center justify-center p-8' style={wrapperStyle}>
+        <div
+            className='bg-background relative flex h-full w-full flex-col items-center justify-center p-8'
+            style={wrapperStyle}>
             <div className='absolute inset-0 bg-black/50' />
             <div className='relative z-10 flex w-full flex-col items-center justify-center text-center'>
                 {renderContent()}
