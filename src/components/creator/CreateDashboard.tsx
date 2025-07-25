@@ -58,7 +58,7 @@ const CreatorDashboard: React.FC = () => {
                     <Button variant='outline' onClick={handleSavePresentation} className='flex items-center gap-2'>
                         <Icon name='Download' size={16} /> Save Presentation
                     </Button>
-                    <Button className='bg-purple-600 hover:bg-purple-700'>
+                    <Button className='bg-primary hover:bg-sidebar-primary'>
                         <Icon name='Play' size={16} className='mr-2' /> Present
                     </Button>
                 </div>
