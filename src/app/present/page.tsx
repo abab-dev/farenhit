@@ -1,7 +1,3 @@
-//
-// src/app/present/page.tsx
-//
-
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
@@ -20,14 +16,6 @@ import { Slide } from '@/types/slide';
 
 import { ArrowLeft, ArrowRight, Expand, Shrink } from 'lucide-react';
 import { Socket, io } from 'socket.io-client';
-
-//
-// src/app/present/page.tsx
-//
-
-//
-// src/app/present/page.tsx
-//
 
 const LOCAL_STORAGE_KEY = 'farenhit-presentation-data';
 
@@ -142,12 +130,10 @@ const PresentationPage = () => {
                 setTimeLeft(null);
                 setBufferTimeLeft(null);
 
-                // For the new slide, reset its phase to INSTRUCTIONS and notify participants
                 setCurrentSlidePhase('INSTRUCTIONS');
                 if (socket && sessionCode) {
                     const newSlide = slides[newIndex];
                     socket.emit('presenter:navigate', { sessionCode, newIndex });
-                    // Explicitly reset phase for all participants on navigation
                     socket.emit('presenter:change_phase', { sessionCode, newPhase: 'INSTRUCTIONS' });
                 }
             }
@@ -274,7 +260,7 @@ const PresentationPage = () => {
         <div className='relative flex h-screen w-screen flex-col items-center justify-center overflow-hidden bg-gray-800'>
             {sessionCode && (
                 <div className='absolute top-4 left-1/2 z-50 -translate-x-1/2 rounded-full bg-black/50 px-1 py-1 text-center text-white'>
-                    <span className='text-sm tracking-widest uppercase'>Join at your-app.com </span>
+                    <span className='text-sm tracking-widest uppercase'>Join at </span>
                     <span className='text-lg font-bold tracking-widest'>{sessionCode}</span>
                 </div>
             )}

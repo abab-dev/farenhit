@@ -1,4 +1,3 @@
-//
 'use client';
 
 import React from 'react';
@@ -9,8 +8,6 @@ import { Input } from '@/registry/new-york-v4/ui/input';
 import { Label } from '@/registry/new-york-v4/ui/label';
 import { Textarea } from '@/registry/new-york-v4/ui/textarea';
 import { QuizTextResponseSlideType } from '@/types/slide';
-
-//
 
 interface QuizTextResponseSettingsProps {
     slide: QuizTextResponseSlideType;
