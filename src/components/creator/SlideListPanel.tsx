@@ -75,7 +75,7 @@ const SlideListPanel: React.FC<SlideListPanelProps> = ({
                         Quiz (Multiple Choice)
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => onAddSlide('quiz-text-response')}>
-                        <Icon name='FileQuestion' size={16} className='mr-2' />
+                        <Icon name='FileQuestionMark' size={16} className='mr-2' />
                         Quiz (Text Answer)
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
