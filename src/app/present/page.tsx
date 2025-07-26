@@ -193,7 +193,7 @@ const PresentationPage = () => {
 
     if (!currentSlide) {
         return (
-            <div className='flex h-screen w-screen items-center justify-center bg-gray-900 text-white'>
+            <div className='bg-background text-foreground flex h-screen w-screen items-center justify-center'>
                 Loading Presentation...
             </div>
         );
@@ -257,25 +257,25 @@ const PresentationPage = () => {
     };
 
     return (
-        <div className='relative flex h-screen w-screen flex-col items-center justify-center overflow-hidden bg-gray-800'>
+        <div className='bg-muted relative flex h-screen w-screen flex-col items-center justify-center overflow-hidden'>
             {sessionCode && (
-                <div className='absolute top-4 left-1/2 z-50 -translate-x-1/2 rounded-full bg-black/50 px-1 py-1 text-center text-white'>
-                    <span className='text-sm tracking-widest uppercase'>Join at </span>
-                    <span className='text-lg font-bold tracking-widest'>{sessionCode}</span>
+                <div className='bg-card/90 absolute top-4 left-1/2 z-50 -translate-x-1/2 rounded-full px-1 pb-1 text-center shadow-md backdrop-blur-sm'>
+                    <span className='text-muted-foreground text-xs tracking-widest uppercase'>Join at </span>
+                    <span className='text-primary text-md font-bold tracking-widest'>{sessionCode}</span>
                 </div>
             )}
             <div className='relative h-full w-full'>{renderSlide(currentSlide)}</div>
             <div className='absolute right-4 bottom-4 left-4 z-50 flex items-center justify-between'>
-                <div className='flex items-center gap-2 rounded-md bg-black/30 p-2'>
+                <div className='bg-card/90 flex items-center gap-2 rounded-lg p-0 shadow-md backdrop-blur-sm'>
                     <Button
                         variant='ghost'
                         size='icon'
                         onClick={goToPrevSlide}
                         disabled={currentIndex === 0}
-                        className='text-white hover:bg-white/20 hover:text-white disabled:text-gray-500'>
-                        <ArrowLeft size={20} />
+                        className='text-foreground hover:bg-accent hover:text-accent-foreground disabled:text-muted-foreground disabled:opacity-50'>
+                        <ArrowLeft size={10} />
                     </Button>
-                    <span className='text-sm font-medium text-white'>
+                    <span className='text-foreground px-2 text-sm font-medium'>
                         {currentIndex + 1} / {slides.length}
                     </span>
                     <Button
@@ -283,17 +283,17 @@ const PresentationPage = () => {
                         size='icon'
                         onClick={goToNextSlide}
                         disabled={currentIndex === slides.length - 1}
-                        className='text-white hover:bg-white/20 hover:text-white disabled:text-gray-500'>
-                        <ArrowRight size={20} />
+                        className='text-foreground hover:bg-accent hover:text-accent-foreground disabled:text-muted-foreground disabled:opacity-50'>
+                        <ArrowRight size={10} />
                     </Button>
                 </div>
-                <div className='rounded-md bg-black/30 p-2'>
+                <div className='bg-card/90 rounded-lg p-0 shadow-md backdrop-blur-sm'>
                     <Button
                         variant='ghost'
                         size='icon'
                         onClick={toggleFullscreen}
-                        className='text-white hover:bg-white/20 hover:text-white'>
-                        {isFullscreen ? <Shrink size={20} /> : <Expand size={20} />}
+                        className='text-foreground hover:bg-accent hover:text-accent-foreground'>
+                        {isFullscreen ? <Shrink size={10} /> : <Expand size={10} />}
                     </Button>
                 </div>
             </div>
