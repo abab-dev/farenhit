@@ -70,7 +70,7 @@ const ContentCanvas: React.FC<ContentCanvasProps> = ({ slide, updateSlide, activ
                         allowFullScreen></iframe>
                 </div>
             ) : (
-                <div className='mt-8 flex h-48 w-full max-w-2xl items-center justify-center rounded-lg border-2 border-dashed bg-gray-100 text-gray-400'>
+                <div className='er-dashed mt-8 flex h-48 w-full max-w-2xl items-center justify-center bg-gray-100 text-gray-400'>
                     <p>Enter a valid YouTube URL in settings</p>
                 </div>
             )}
