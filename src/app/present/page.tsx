@@ -229,7 +229,6 @@ const PresentationPage = () => {
                         slide={slide}
                         liveResults={liveResults}
                         phase={currentSlidePhase}
-                        timeLeft={timeLeft}
                         onStart={startInteraction}
                         onStop={closeInteraction}
                     />

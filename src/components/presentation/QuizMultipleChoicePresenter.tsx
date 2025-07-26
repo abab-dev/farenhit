@@ -35,8 +35,8 @@ export const QuizMultipleChoicePresenter: React.FC<QuizMultipleChoicePresenterPr
                 {slide.question.content}
             </h1>
             <div className='flex-grow' />
-            <Button onClick={onStart} size='lg' className='bg-primary text-primary-foreground hover:bg-primary/90'>
-                <Play className='mr-2 h-6 w-6' />
+            <Button onClick={onStart} size='sm' className='bg-primary text-primary-foreground hover:bg-primary/90'>
+                <Play className='mr-2 h-2 w-2' />
                 Start Quiz
             </Button>
         </div>

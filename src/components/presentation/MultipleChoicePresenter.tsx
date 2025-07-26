@@ -8,13 +8,12 @@ import { Button } from '@/registry/new-york-v4/ui/button';
 import { MultipleChoiceSlideType } from '@/types/slide';
 
 import { PresenterWrapper } from './PresenterWrapper';
-import { Play, Timer, XCircle } from 'lucide-react';
+import { Check, Play, XCircle } from 'lucide-react';
 
 interface MultipleChoicePresenterProps {
     slide: MultipleChoiceSlideType;
     liveResults?: Record<string, number>;
     phase: SlidePhase;
-    timeLeft: number | null;
     onStart: () => void;
     onStop: () => void;
 }
@@ -23,7 +22,6 @@ export const MultipleChoicePresenter: React.FC<MultipleChoicePresenterProps> = (
     slide,
     liveResults,
     phase,
-    timeLeft,
     onStart,
     onStop
 }) => {
@@ -39,8 +37,8 @@ export const MultipleChoicePresenter: React.FC<MultipleChoicePresenterProps> = (
                 {slide.question.content}
             </h1>
             <div className='flex-grow' />
-            <Button onClick={onStart} size='lg' className='bg-primary text-primary-foreground hover:bg-primary/90'>
-                <Play className='mr-2 h-6 w-6' />
+            <Button onClick={onStart} size='sm' className='bg-primary text-primary-foreground hover:bg-primary/90'>
+                <Play className='mr-1 h-2 w-2' />
                 Start Quiz
             </Button>
         </div>
@@ -86,13 +84,14 @@ export const MultipleChoicePresenter: React.FC<MultipleChoicePresenterProps> = (
                         return (
                             <div
                                 key={option.id}
-                                className={cn(
-                                    'flex flex-col items-center rounded-lg p-4 transition-all',
-                                    isCorrect && 'bg-primary/20 ring-primary ring-2'
-                                )}>
-                                <div className='mb-2 text-xl font-semibold'>{votes}</div>
+                                className={cn('flex flex-col items-center rounded-lg p-4 transition-all')}>
+                                <div className='mb-2 flex items-center text-xl font-semibold'>
+                                    {votes}
+                                    {isCorrect && <Check className='ml-2 h-6 w-6 text-green-600' />}
+                                </div>
+
                                 <div
-                                    className='bg-muted/50 relative flex h-48 w-full items-end justify-center rounded-lg'
+                                    className='relative flex h-48 w-full items-end justify-center rounded-lg'
                                     style={{ color: option.color }}>
                                     {slide.visualizationType === 'bars' && (
                                         <div
@@ -110,7 +109,8 @@ export const MultipleChoicePresenter: React.FC<MultipleChoicePresenterProps> = (
                                             </span>
                                         )}
                                 </div>
-                                <div className='mt-3 w-full truncate text-center text-2xl font-medium'>
+
+                                <div className='mt-3 flex w-full items-center justify-center gap-2 truncate text-center text-2xl font-medium'>
                                     {option.text}
                                 </div>
                             </div>
