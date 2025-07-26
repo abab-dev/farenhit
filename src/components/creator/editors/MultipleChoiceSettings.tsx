@@ -104,7 +104,7 @@ const MultipleChoiceSettings: React.FC<MultipleChoiceSettingsProps> = ({ slide, 
                                     onCheckedChange={(checked) =>
                                         handleCorrectAnswerToggle(option.id, Boolean(checked))
                                     }
-                                    className='data-[state=checked]:border-purple-600 data-[state=checked]:bg-purple-600'
+                                    className='data-[state=checked]:border-primary data-[state=checked]:bg-primary'
                                 />
                             )}
                             <Input

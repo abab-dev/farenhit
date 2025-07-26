@@ -121,7 +121,7 @@ const OptionsBlockSettings: React.FC<OptionsBlockSettingsProps> = ({ slide, upda
                                     onCheckedChange={(checked) =>
                                         handleCorrectAnswerToggle(option.id, Boolean(checked))
                                     }
-                                    className='data-[state=checked]:border-purple-600 data-[state=checked]:bg-purple-600'
+                                    className='data-[state=checked]:border-primary data-[state=checked]:bg-primary'
                                 />
                             )}
                             <Input
@@ -174,14 +174,6 @@ const OptionsBlockSettings: React.FC<OptionsBlockSettingsProps> = ({ slide, upda
                         />
                     </div>
 
-                    <div className='flex items-center justify-between border-t pt-4'>
-                        <Label htmlFor='isTimed'>Enable Timer</Label>
-                        <Switch
-                            id='isTimed'
-                            checked={slide.isTimed}
-                            onCheckedChange={(checked) => updateSlide(slide.id, { isTimed: checked })}
-                        />
-                    </div>
                     {slide.isTimed && (
                         <div className='space-y-2'>
                             <Label htmlFor='timerDuration'>Timer Duration (seconds)</Label>
@@ -190,6 +182,7 @@ const OptionsBlockSettings: React.FC<OptionsBlockSettingsProps> = ({ slide, upda
                                 type='number'
                                 value={slide.timerDuration || 30}
                                 onChange={(e) => updateSlide(slide.id, { timerDuration: parseInt(e.target.value, 10) })}
+                                className='bg-background text-foreground border-border placeholder:text-muted-foreground'
                             />
                         </div>
                     )}
@@ -202,8 +195,9 @@ const OptionsBlockSettings: React.FC<OptionsBlockSettingsProps> = ({ slide, upda
                     <Input
                         id='quizTimerDuration'
                         type='number'
-                        value={(slide as QuizMultipleChoiceSlideType).timerDuration}
+                        value={slide.timerDuration || 30}
                         onChange={(e) => updateSlide(slide.id, { timerDuration: parseInt(e.target.value, 10) || 30 })}
+                        className='bg-background border-border placeholder:text-muted-foreground'
                     />
                 </div>
             )}

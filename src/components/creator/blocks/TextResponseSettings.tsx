@@ -48,14 +48,6 @@ const TextResponseSettings: React.FC<TextResponseSettingsProps> = ({ slide, upda
                     placeholder='e.g., Type your answer here...'
                 />
             </div>
-            <div className='flex items-center justify-between border-t pt-4'>
-                <Label htmlFor='isTimed'>Enable Timer</Label>
-                <Switch
-                    id='isTimed'
-                    checked={slide.isTimed}
-                    onCheckedChange={(checked) => updateSlide(slide.id, { isTimed: checked })}
-                />
-            </div>
             {slide.isTimed && (
                 <div className='space-y-2'>
                     <Label htmlFor='timerDuration'>Timer Duration (seconds)</Label>

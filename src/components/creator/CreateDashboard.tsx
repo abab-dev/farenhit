@@ -80,7 +80,7 @@ const CreatorDashboard: React.FC = () => {
                 <div className='flex flex-grow flex-col items-center overflow-y-auto bg-gray-100 p-8'>
                     {selectedSlide ? (
                         <div className='w-full max-w-4xl'>
-                            <div className='relative flex h-[calc(100vh-200px)] w-full flex-col items-center justify-center rounded-lg border border-purple-500 bg-white shadow-lg'>
+                            <div className='border-primary relative flex h-[calc(100vh-200px)] w-full flex-col items-center justify-center rounded-lg border bg-white shadow-lg'>
                                 <SlideMainContentArea
                                     slide={selectedSlide}
                                     updateSlide={updateSlide}
