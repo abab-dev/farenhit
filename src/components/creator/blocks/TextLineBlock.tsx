@@ -39,7 +39,7 @@ const TextLineBlock: React.FC<TextLineBlockProps> = ({
         <div
             className={cn(
                 'relative w-full transition-all',
-                isSelected ? 'rounded-md ring-2 ring-purple-500' : 'ring-0 ring-transparent'
+                isSelected ? 'ring-primary rounded-md ring-2' : 'ring-0 ring-transparent'
             )}
             onClick={(e) => {
                 e.stopPropagation();

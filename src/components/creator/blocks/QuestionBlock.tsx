@@ -20,7 +20,7 @@ const QuestionBlock: React.FC<QuestionBlockProps> = ({ slide, updateSlide, isSel
     return (
         <div
             className={`relative w-full text-center transition-all ${
-                isSelected ? 'rounded-md ring-2 ring-purple-500' : 'ring-0 ring-transparent'
+                isSelected ? 'ring-primary rounded-md ring-2' : 'ring-0 ring-transparent'
             }`}
             onClick={(e) => {
                 e.stopPropagation();

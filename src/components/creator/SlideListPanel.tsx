@@ -106,7 +106,7 @@ const SlideListPanel: React.FC<SlideListPanelProps> = ({
                         className={cn(
                             'group flex w-full cursor-pointer items-center gap-2 rounded-md border p-2 transition-colors',
                             selectedSlideId === slide.id
-                                ? 'border-purple-500 bg-purple-100'
+                                ? 'border-primary bg-sidebar-accent'
                                 : 'border-gray-200 bg-white hover:bg-gray-100'
                         )}
                         onClick={() => onSelectSlide(slide.id)}>

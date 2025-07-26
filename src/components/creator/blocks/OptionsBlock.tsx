@@ -21,7 +21,7 @@ const OptionsBlock: React.FC<OptionsBlockProps> = ({ slide, isSelected, onSelect
     return (
         <div
             className={`relative flex w-full flex-grow items-end justify-center rounded-md p-4 transition-all ${
-                isSelected ? 'ring-2 ring-purple-500' : 'ring-0 ring-transparent'
+                isSelected ? 'ring-primary ring-2' : 'ring-0 ring-transparent'
             }`}
             onClick={(e) => {
                 e.stopPropagation();

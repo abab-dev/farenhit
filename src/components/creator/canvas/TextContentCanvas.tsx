@@ -104,7 +104,7 @@ const TextContentCanvas: React.FC<TextContentCanvasProps> = ({
                 <div
                     className={cn(
                         'flex-grow cursor-pointer overflow-y-auto p-8 pt-20',
-                        isSelected && !isEditing && 'ring-2 ring-purple-500 ring-inset'
+                        isSelected && !isEditing && 'ring-primary ring-2 ring-inset'
                     )}
                     onClick={handleSelect}
                     onDoubleClick={(e) => {

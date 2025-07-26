@@ -52,7 +52,7 @@ const CreatorDashboard: React.FC = () => {
             {/* Top Bar */}
             <div className='flex h-16 w-full items-center justify-between border-b border-gray-200 bg-white px-4'>
                 <div className='flex items-center space-x-4'>
-                    <div className='text-lg font-semibold text-purple-700'>Farenhit</div>
+                    <div className='text-lg font-semibold'>Farenhit</div>
                 </div>
                 <div className='flex items-center gap-4'>
                     <Button variant='outline' onClick={handleSavePresentation} className='flex items-center gap-2'>
