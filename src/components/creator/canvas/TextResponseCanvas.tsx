@@ -40,10 +40,10 @@ const TextResponseCanvas: React.FC<TextResponseCanvasProps> = ({
                             setActiveSelection({ type: 'text-line-block', id: slide.id, fieldKey: 'question' })
                         }
                         placeholder='Your Question...'
-                        className='!text-2xl'
+                        className='!text-4xl font-bold'
                     />
                 )}
-                <div className='mt-8 flex flex-grow flex-col items-center justify-center text-gray-400'>
+                <div className='text-muted-foreground mt-8 flex flex-grow flex-col items-center justify-center'>
                     <Icon name='MessageSquareQuote' size={48} />
                     <p className='mt-4 text-lg'>Participant responses will appear here live</p>
                 </div>

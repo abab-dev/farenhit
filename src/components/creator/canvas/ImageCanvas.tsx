@@ -34,7 +34,7 @@ const ImageCanvas: React.FC<ImageCanvasProps> = ({ slide, updateSlide, activeSel
                             setActiveSelection({ type: 'text-line-block', id: slide.id, fieldKey: 'heading' })
                         }
                         placeholder='Your Heading...'
-                        className='!text-2xl'
+                        className='!text-4xl font-bold'
                     />
                 )}
             </div>
