@@ -8,10 +8,11 @@ import { Checkbox } from '@/registry/new-york-v4/ui/checkbox';
 import { Input } from '@/registry/new-york-v4/ui/input';
 import { Label } from '@/registry/new-york-v4/ui/label';
 import { Switch } from '@/registry/new-york-v4/ui/switch';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/registry/new-york-v4/ui/tooltip';
 import { usePresentationActions } from '@/stores/presentationStore';
 import { DEFAULT_OPTION_COLORS, MultipleChoiceSlideType, QuizMultipleChoiceSlideType } from '@/types/slide';
 
-import { ChartColumnBig, ChartPie, FileChartPie } from 'lucide-react';
+import { ChartColumnBig, ChartPie, FileChartPie, Info } from 'lucide-react';
 
 interface OptionsBlockSettingsProps {
     slide: MultipleChoiceSlideType | QuizMultipleChoiceSlideType;
@@ -21,6 +22,8 @@ interface OptionsBlockSettingsProps {
 const OptionsBlockSettings: React.FC<OptionsBlockSettingsProps> = ({ slide, onClose }) => {
     const { updateSlide } = usePresentationActions();
     const isQuiz = slide.type === 'quiz-multiple-choice';
+    const isMC = slide.type === 'multiple-choice';
+    const showCorrectAnswerSettings = isMC && slide.correctAnswerIds !== undefined;
 
     const handleOptionTextChange = (optionId: string, newText: string) => {
         const updatedOptions = slide.options.map((opt) => (opt.id === optionId ? { ...opt, text: newText } : opt));
@@ -47,22 +50,85 @@ const OptionsBlockSettings: React.FC<OptionsBlockSettingsProps> = ({ slide, onCl
         const updatedOptions = slide.options.filter((opt) => opt.id !== optionId);
         updateSlide(slide.id, {
             options: updatedOptions,
-            correctAnswerIds: slide.correctAnswerIds.filter((id) => id !== optionId)
+            correctAnswerIds: slide.correctAnswerIds?.filter((id) => id !== optionId)
         });
     };
 
     const handleCorrectAnswerToggle = (optionId: string, isChecked: boolean) => {
-        let updatedCorrectAnswers = [...slide.correctAnswerIds];
-        if (isChecked) {
-            if (!slide.type.includes('quiz')) {
-                updatedCorrectAnswers.push(optionId);
-            } else {
-                updatedCorrectAnswers = [optionId];
-            }
-        } else {
-            updatedCorrectAnswers = updatedCorrectAnswers.filter((id) => id !== optionId);
+        if (!isChecked) {
+            const updatedAnswers = slide.correctAnswerIds?.filter((id) => id !== optionId) || [];
+            updateSlide(slide.id, { correctAnswerIds: updatedAnswers });
+
+            return;
         }
-        updateSlide(slide.id, { correctAnswerIds: updatedCorrectAnswers });
+
+        if (isQuiz) {
+            updateSlide(slide.id, { correctAnswerIds: [optionId] });
+        } else if (isMC) {
+            if (slide.allowMultipleSelections) {
+                const updatedAnswers = [...(slide.correctAnswerIds || []), optionId];
+                updateSlide(slide.id, { correctAnswerIds: updatedAnswers });
+            } else {
+                updateSlide(slide.id, { correctAnswerIds: [optionId] });
+            }
+        }
+    };
+
+    const renderMcSettings = () => {
+        if (!isMC) return null;
+
+        return (
+            <>
+                <div className='space-y-2 border-b pb-4'>
+                    <h4 className='text-md font-medium text-gray-700'>Result type</h4>
+                    <div className='flex space-x-2'>
+                        {['bars', 'donut', 'pie'].map((type) => (
+                            <Button
+                                key={type}
+                                variant={slide.visualizationType === type ? 'default' : 'outline'}
+                                size='icon'
+                                onClick={() =>
+                                    updateSlide(slide.id, {
+                                        visualizationType: type as MultipleChoiceSlideType['visualizationType']
+                                    })
+                                }>
+                                {type === 'bars' ? (
+                                    <ChartColumnBig />
+                                ) : type === 'donut' ? (
+                                    <FileChartPie />
+                                ) : (
+                                    <ChartPie />
+                                )}
+                            </Button>
+                        ))}
+                    </div>
+                </div>
+
+                <div className='flex items-center justify-between border-b pb-4'>
+                    <Label htmlFor='allowMultipleSelections' className='flex items-center gap-1'>
+                        Allow multiple selections
+                    </Label>
+                    <Switch
+                        id='allowMultipleSelections'
+                        checked={slide.allowMultipleSelections}
+                        onCheckedChange={(checked) => updateSlide(slide.id, { allowMultipleSelections: checked })}
+                    />
+                </div>
+
+                <div className='flex items-center justify-between border-b pb-4'>
+                    <Label htmlFor='showCorrect' className='flex items-center gap-1'>
+                        Show correct answer(s)
+                    </Label>
+                    <Switch
+                        id='showCorrect'
+                        checked={slide.correctAnswerIds !== undefined}
+                        onCheckedChange={(checked) =>
+                            updateSlide(slide.id, { correctAnswerIds: checked ? [] : undefined })
+                        }
+                    />
+                </div>
+            </>
+        );
     };
 
     return (
@@ -73,54 +139,22 @@ const OptionsBlockSettings: React.FC<OptionsBlockSettingsProps> = ({ slide, onCl
                     <Icon name='X' size={16} />
                 </Button>
             </div>
-            {!isQuiz && slide.type === 'multiple-choice' && (
-                <>
-                    <div className='space-y-2 border-b pb-4'>
-                        <h4 className='text-md font-medium text-gray-700'>Visualization type</h4>
-                        <div className='flex space-x-2'>
-                            {['bars', 'donut', 'pie'].map((type) => (
-                                <Button
-                                    key={type}
-                                    variant={slide.visualizationType === type ? 'default' : 'outline'}
-                                    size='icon'
-                                    onClick={() =>
-                                        updateSlide(slide.id, {
-                                            visualizationType: type as MultipleChoiceSlideType['visualizationType']
-                                        })
-                                    }>
-                                    {type === 'bars' ? (
-                                        <ChartColumnBig />
-                                    ) : type === 'donut' ? (
-                                        <FileChartPie />
-                                    ) : (
-                                        <ChartPie />
-                                    )}
-                                </Button>
-                            ))}
-                        </div>
-                    </div>
-
-                    <div className='flex items-center justify-between border-b pb-4'>
-                        <Label htmlFor='showResponsesAsPercentage'>Show responses as percentage</Label>
-                        <Switch
-                            id='showResponsesAsPercentage'
-                            checked={slide.showResponsesAsPercentage}
-                            onCheckedChange={(checked) => updateSlide(slide.id, { showResponsesAsPercentage: checked })}
-                        />
-                    </div>
-                </>
-            )}
+            {renderMcSettings()}
 
             <div className='space-y-4 border-b pb-4'>
                 <h4 className='text-md font-medium text-gray-700'>Options</h4>
                 <div className='space-y-3'>
                     {slide.options.map((option, index) => (
                         <div key={option.id} className='flex items-center space-x-2'>
-                            <Checkbox
-                                checked={slide.correctAnswerIds.includes(option.id)}
-                                onCheckedChange={(checked) => handleCorrectAnswerToggle(option.id, Boolean(checked))}
-                                className='data-[state=checked]:border-primary data-[state=checked]:bg-primary'
-                            />
+                            {(isQuiz || showCorrectAnswerSettings) && (
+                                <Checkbox
+                                    checked={slide.correctAnswerIds?.includes(option.id)}
+                                    onCheckedChange={(checked) =>
+                                        handleCorrectAnswerToggle(option.id, Boolean(checked))
+                                    }
+                                    className='data-[state=checked]:border-primary data-[state=checked]:bg-primary'
+                                />
+                            )}
                             <Input
                                 type='color'
                                 value={option.color || '#000000'}
@@ -143,34 +177,6 @@ const OptionsBlockSettings: React.FC<OptionsBlockSettingsProps> = ({ slide, onCl
                     <Icon name='Plus' size={16} /> Add option
                 </Button>
             </div>
-
-            {!isQuiz && slide.type === 'multiple-choice' && (
-                <>
-                    <div className='flex items-center justify-between border-b pb-4'>
-                        <Label htmlFor='selectMultipleOptions' className='flex items-center gap-1'>
-                            Select multiple options
-                        </Label>
-                        <Switch
-                            id='selectMultipleOptions'
-                            checked={slide.selectMultipleOptions ?? false}
-                            onCheckedChange={(checked) => updateSlide(slide.id, { selectMultipleOptions: checked })}
-                        />
-                    </div>
-
-                    {slide.isTimed && (
-                        <div className='space-y-2'>
-                            <Label htmlFor='timerDuration'>Timer Duration (seconds)</Label>
-                            <Input
-                                id='timerDuration'
-                                type='number'
-                                value={slide.timerDuration || 30}
-                                onChange={(e) => updateSlide(slide.id, { timerDuration: parseInt(e.target.value, 10) })}
-                                className='bg-background text-foreground border-border placeholder:text-muted-foreground'
-                            />
-                        </div>
-                    )}
-                </>
-            )}
 
             {isQuiz && (
                 <div className='space-y-2 border-t pt-4'>

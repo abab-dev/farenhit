@@ -20,7 +20,6 @@ interface BaseSlide {
     imageLayout?: string;
     isTimed?: boolean;
     timerDuration?: number;
-    backgroundImageUrl?: string;
 }
 
 export type MultipleChoiceVisualizationType = 'bars' | 'donut' | 'pie';
@@ -30,8 +29,8 @@ export interface MultipleChoiceSlideType extends BaseSlide {
     question: TextLineData;
     additionalDetails?: TextLineData;
     options: { id: string; text: string; color?: string }[];
-    correctAnswerIds: string[];
-    selectMultipleOptions?: boolean;
+    allowMultipleSelections: boolean;
+    correctAnswerIds?: string[];
     visualizationType: MultipleChoiceVisualizationType;
     showResponsesAsPercentage?: boolean;
     responses?: { [optionId: string]: number };

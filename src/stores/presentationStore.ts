@@ -49,8 +49,8 @@ const createInitialSlide = (): MultipleChoiceSlideType => {
             { id: option2Id, text: 'Doland', color: DEFAULT_OPTION_COLORS[1] },
             { id: option3Id, text: 'Donald duck', color: DEFAULT_OPTION_COLORS[2] }
         ],
+        allowMultipleSelections: false,
         correctAnswerIds: [option1Id],
-        selectMultipleOptions: false,
         visualizationType: 'bars',
         showResponsesAsPercentage: true,
         speakerNotes: ''
@@ -86,8 +86,8 @@ const usePresentationStore = create<PresentationState>()(
                                     { id: optionId1, text: 'Option A', color: DEFAULT_OPTION_COLORS[0] },
                                     { id: optionId2, text: 'Option B', color: DEFAULT_OPTION_COLORS[1] }
                                 ],
-                                correctAnswerIds: [],
-                                selectMultipleOptions: false,
+                                allowMultipleSelections: false,
+                                correctAnswerIds: undefined,
                                 visualizationType: 'bars'
                             } as MultipleChoiceSlideType;
                             break;

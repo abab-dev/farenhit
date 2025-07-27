@@ -58,7 +58,8 @@ export const MultipleChoicePresenter: React.FC<MultipleChoicePresenterProps> = (
                     {slide.options.map((option) => {
                         const votes = responses[option.id] || 0;
                         const percentage = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
-                        const isCorrect = slide.correctAnswerIds?.includes(option.id);
+                        const isCorrect =
+                            slide.correctAnswerIds !== undefined && slide.correctAnswerIds.includes(option.id);
 
                         return (
                             <div

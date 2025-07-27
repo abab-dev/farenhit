@@ -22,11 +22,26 @@ export const MultipleChoiceParticipant: React.FC<MultipleChoiceParticipantProps>
     sessionCode,
     phase
 }) => {
-    const [voted, setVoted] = useState<string | null>(null);
+    const [voted, setVoted] = useState(false);
+    const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
+    const allowMultipleSelections = slide.allowMultipleSelections;
 
     const handleVote = (optionId: string) => {
-        socket.emit('participant:vote', { sessionCode, slideId: slide.id, optionId });
-        setVoted(optionId);
+        if (allowMultipleSelections) return;
+        socket.emit('participant:vote', { sessionCode, slideId: slide.id, optionIds: [optionId] });
+        setVoted(true);
+    };
+
+    const toggleOption = (optionId: string) => {
+        setSelectedOptions((prev) =>
+            prev.includes(optionId) ? prev.filter((id) => id !== optionId) : [...prev, optionId]
+        );
+    };
+
+    const submitMultipleVotes = () => {
+        if (selectedOptions.length === 0) return;
+        socket.emit('participant:vote', { sessionCode, slideId: slide.id, optionIds: selectedOptions });
+        setVoted(true);
     };
 
     const style: React.CSSProperties = {};
@@ -60,16 +75,29 @@ export const MultipleChoiceParticipant: React.FC<MultipleChoiceParticipantProps>
                         {slide.options.map((option) => (
                             <Button
                                 key={option.id}
-                                onClick={() => handleVote(option.id)}
+                                onClick={() =>
+                                    allowMultipleSelections ? toggleOption(option.id) : handleVote(option.id)
+                                }
                                 style={option.color ? { backgroundColor: option.color } : {}}
                                 className={cn(
                                     'h-auto py-8 text-lg text-white shadow-lg transition-opacity hover:opacity-90 md:text-xl',
-                                    !option.color && 'bg-primary hover:bg-primary/90'
+                                    !option.color && 'bg-primary hover:bg-primary/90',
+                                    allowMultipleSelections &&
+                                        selectedOptions.includes(option.id) &&
+                                        'ring-4 ring-white ring-offset-2 ring-offset-black'
                                 )}>
                                 {option.text}
                             </Button>
                         ))}
                     </div>
+                    {allowMultipleSelections && (
+                        <Button
+                            onClick={submitMultipleVotes}
+                            disabled={selectedOptions.length === 0}
+                            className='mt-6 w-full max-w-md py-3 text-lg font-bold'>
+                            Submit
+                        </Button>
+                    )}
                 </>
             );
         }
