@@ -1,4 +1,3 @@
-// src/app/present/page.tsx
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
@@ -18,8 +17,6 @@ import { Slide } from '@/types/slide';
 
 import { ArrowLeft, ArrowRight, Expand, Shrink } from 'lucide-react';
 import { Socket, io } from 'socket.io-client';
-
-// src/app/present/page.tsx
 
 export type SlidePhase = 'INSTRUCTIONS' | 'GET_READY' | 'INTERACTION' | 'RESULTS';
 
