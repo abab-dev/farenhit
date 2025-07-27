@@ -16,8 +16,6 @@ import { TextEditorToolbar } from '../blocks/TextEditorToolbar';
 import { Icon } from '../icon';
 import { CanvasWrapper } from './CanvasWrapper';
 
-// import './tiptap-styles.css';
-
 interface TextContentCanvasProps {
     slide: TextContentSlideType;
     updateSlide: (id: string, updates: Partial<TextContentSlideType>) => void;
@@ -90,7 +88,7 @@ const TextContentCanvas: React.FC<TextContentCanvasProps> = ({
         <CanvasWrapper slide={slide} setActiveSelection={setActiveSelection}>
             <div className='relative flex h-full w-full flex-col' style={{ color: slide.textColor || '#000000' }}>
                 {isSelected && (
-                    <div className='absolute top-2 left-1/2 z-20 -translate-x-1/2'>
+                    <div className='absolute -top-8 left-1/2 z-20 -translate-x-1/2'>
                         {isEditing ? (
                             <TextEditorToolbar editor={editor} />
                         ) : (
@@ -104,7 +102,7 @@ const TextContentCanvas: React.FC<TextContentCanvasProps> = ({
 
                 <div
                     className={cn(
-                        'flex-grow cursor-pointer overflow-y-auto p-8 pt-20',
+                        'flex-grow cursor-pointer overflow-y-auto p-10',
                         isSelected && !isEditing && 'ring-primary ring-2 ring-inset'
                     )}
                     onClick={handleSelect}

@@ -36,14 +36,14 @@ export const QuizMultipleChoicePresenter: React.FC<QuizMultipleChoicePresenterPr
             </h1>
             <div className='flex-grow' />
             <Button onClick={onStart} size='sm' className='bg-primary text-primary-foreground hover:bg-primary/90'>
-                <Play className='mr-2 h-2 w-2' />
+                <Play className='mr-1 h-2 w-2' />
                 Start Quiz
             </Button>
         </div>
     );
     const ImageViewOnly = (
         <div className='relative h-full w-full'>
-            {}
+            { }
             <div className='absolute right-5 bottom-5 z-20 rounded-md bg-black/50 p-2 text-sm text-white'>
                 Press Enter to start quiz
             </div>
@@ -61,7 +61,7 @@ export const QuizMultipleChoicePresenter: React.FC<QuizMultipleChoicePresenterPr
     const InteractionView = (
         <div className='flex h-full w-full flex-col items-center justify-start gap-8 p-12'>
             <div className='flex w-full items-center justify-between'>
-                <div style={{ width: 100 }} /> {}
+                <div style={{ width: 100 }} /> { }
                 <h1
                     className='text-center text-4xl font-bold'
                     style={{ color: slide.question.color || slide.textColor }}>

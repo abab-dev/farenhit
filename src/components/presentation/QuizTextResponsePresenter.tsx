@@ -34,8 +34,8 @@ export const QuizTextResponsePresenter: React.FC<QuizTextResponsePresenterProps>
                 {slide.question.content}
             </h1>
             <div className='flex-grow' />
-            <Button onClick={onStart} size='lg' className='bg-primary text-primary-foreground hover:bg-primary/90'>
-                <Play className='mr-2 h-6 w-6' />
+            <Button onClick={onStart} size='sm' className='bg-primary text-primary-foreground hover:bg-primary/90'>
+                <Play className='mr-1 h-2 w-2' />
                 Start Quiz
             </Button>
         </div>
@@ -43,7 +43,7 @@ export const QuizTextResponsePresenter: React.FC<QuizTextResponsePresenterProps>
 
     const ImageViewOnly = (
         <div className='relative h-full w-full'>
-            {}
+            { }
             <div className='absolute right-5 bottom-5 z-20 rounded-md bg-black/50 p-2 text-sm text-white'>
                 Press Enter to start quiz
             </div>
@@ -97,9 +97,8 @@ export const QuizTextResponsePresenter: React.FC<QuizTextResponsePresenterProps>
                             return (
                                 <div
                                     key={index}
-                                    className={`flex items-center justify-center rounded-lg p-4 text-left text-lg ${
-                                        isCorrect ? 'bg-primary/20' : 'bg-muted'
-                                    }`}>
+                                    className={`flex items-center justify-center rounded-lg p-4 text-left text-lg ${isCorrect ? 'bg-primary/20' : 'bg-muted'
+                                        }`}>
                                     {response}
                                 </div>
                             );
