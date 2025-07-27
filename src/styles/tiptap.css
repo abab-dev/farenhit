@@ -38,9 +38,10 @@
     margin: 0.5rem 0;
 }
 
+/* --- ADD THIS SECTION --- */
 .tiptap strong,
 .tiptap b {
-    font-weight: 700;
+    font-weight: 700; /* Or 'bold' */
 }
 
 .tiptap em,
@@ -51,6 +52,7 @@
 .tiptap u {
     text-decoration: underline;
 }
+/* --- END ADDED SECTION --- */
 
 .tiptap ul,
 .tiptap ol {

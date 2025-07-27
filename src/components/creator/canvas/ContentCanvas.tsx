@@ -36,7 +36,7 @@ const ContentCanvas: React.FC<ContentCanvasProps> = ({ slide, updateSlide, activ
             return '';
         }
 
-        return url; // Fallback for other video sources
+        return url;
     };
 
     const videoEmbedUrl = getYouTubeEmbedUrl(slide.videoUrl || '');

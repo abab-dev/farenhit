@@ -15,7 +15,8 @@ import '../../../styles/tiptap.css';
 import { TextEditorToolbar } from '../blocks/TextEditorToolbar';
 import { Icon } from '../icon';
 import { CanvasWrapper } from './CanvasWrapper';
-import './tiptap-styles.css';
+
+// import './tiptap-styles.css';
 
 interface TextContentCanvasProps {
     slide: TextContentSlideType;
