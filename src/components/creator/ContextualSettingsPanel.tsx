@@ -2,6 +2,7 @@
 
 import React from 'react';
 
+import { usePresentationActions } from '@/stores/presentationStore';
 import {
     MultipleChoiceSlideType,
     QuizMultipleChoiceSlideType,
@@ -16,45 +17,32 @@ import { TextResponseSettings } from './blocks/TextResponseSettings';
 import { GlobalSlideSettings } from './editors/GlobalSlideSettings';
 
 interface ContextualSettingsPanelProps {
-    slide: Slide;
-    updateSlide: (id: string, updates: Partial<Slide>) => void;
     activeSelection: { type: string; id: string | null; fieldKey?: string | null };
     setActiveSelection: (selection: { type: string; id: string | null; fieldKey?: string | null }) => void;
 }
-const ContextualSettingsPanel: React.FC<ContextualSettingsPanelProps> = ({
-    slide,
-    updateSlide,
-    activeSelection,
-    setActiveSelection
-}) => {
+
+const ContextualSettingsPanel: React.FC<ContextualSettingsPanelProps> = ({ activeSelection, setActiveSelection }) => {
+    const { getSelectedSlide } = usePresentationActions();
+    const slide = getSelectedSlide();
+
     if (!activeSelection.id || !slide) return null;
+
     const handleClose = () => setActiveSelection({ type: '', id: null, fieldKey: null });
+
     const renderSettings = () => {
         if (
             activeSelection.type === 'text-line-block' &&
             activeSelection.fieldKey === 'question' &&
             slide.type === 'quiz-text-response'
         ) {
-            return (
-                <QuizTextResponseSettings
-                    slide={slide as QuizTextResponseSlideType}
-                    updateSlide={updateSlide}
-                    onClose={handleClose}
-                />
-            );
+            return <QuizTextResponseSettings slide={slide as QuizTextResponseSlideType} onClose={handleClose} />;
         }
         if (
             activeSelection.type === 'text-line-block' &&
             activeSelection.fieldKey === 'question' &&
             slide.type === 'text-response'
         ) {
-            return (
-                <TextResponseSettings
-                    slide={slide as TextResponseSlideType}
-                    updateSlide={updateSlide}
-                    onClose={handleClose}
-                />
-            );
+            return <TextResponseSettings slide={slide as TextResponseSlideType} onClose={handleClose} />;
         }
         switch (activeSelection.type) {
             case 'options-block':
@@ -62,7 +50,6 @@ const ContextualSettingsPanel: React.FC<ContextualSettingsPanelProps> = ({
                     return (
                         <OptionsBlockSettings
                             slide={slide as MultipleChoiceSlideType | QuizMultipleChoiceSlideType}
-                            updateSlide={updateSlide}
                             onClose={handleClose}
                         />
                     );
@@ -71,10 +58,10 @@ const ContextualSettingsPanel: React.FC<ContextualSettingsPanelProps> = ({
             case 'slide':
             case 'text-line-block':
             default:
-                return <GlobalSlideSettings slide={slide} updateSlide={updateSlide} onClose={handleClose} />;
+                return <GlobalSlideSettings slide={slide} onClose={handleClose} />;
         }
 
-        return <GlobalSlideSettings slide={slide} updateSlide={updateSlide} onClose={handleClose} />;
+        return <GlobalSlideSettings slide={slide} onClose={handleClose} />;
     };
 
     return (

@@ -1,3 +1,4 @@
+// src/components/creator/settings-blocks/ImageSettings.tsx
 'use client';
 
 import React from 'react';
@@ -5,14 +6,17 @@ import React from 'react';
 import { Button } from '@/registry/new-york-v4/ui/button';
 import { Input } from '@/registry/new-york-v4/ui/input';
 import { Label } from '@/registry/new-york-v4/ui/label';
+import { usePresentationActions } from '@/stores/presentationStore';
 import { Slide } from '@/types/slide';
+
+// src/components/creator/settings-blocks/ImageSettings.tsx
 
 interface ImageSettingsProps {
     slide: Slide & { mainImageUrl?: string; imageLayout?: 'left' | 'right' | 'behind' };
-    updateSlide: (id: string, updates: Partial<Slide>) => void;
 }
 
-const ImageSettings: React.FC<ImageSettingsProps> = ({ slide, updateSlide }) => {
+const ImageSettings: React.FC<ImageSettingsProps> = ({ slide }) => {
+    const { updateSlide } = usePresentationActions();
     const layouts: ('left' | 'right' | 'behind')[] = ['left', 'right', 'behind'];
 
     return (

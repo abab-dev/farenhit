@@ -3,24 +3,23 @@
 import React from 'react';
 
 import { Icon } from '@/components/creator/icon';
-import { cn } from '@/lib/utils';
 import { Button } from '@/registry/new-york-v4/ui/button';
 import { Checkbox } from '@/registry/new-york-v4/ui/checkbox';
 import { Input } from '@/registry/new-york-v4/ui/input';
 import { Label } from '@/registry/new-york-v4/ui/label';
 import { Switch } from '@/registry/new-york-v4/ui/switch';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/registry/new-york-v4/ui/tooltip';
+import { usePresentationActions } from '@/stores/presentationStore';
 import { DEFAULT_OPTION_COLORS, MultipleChoiceSlideType, QuizMultipleChoiceSlideType } from '@/types/slide';
 
-import { ChartColumnBig, ChartPie, FileChartPie, Info } from 'lucide-react';
+import { ChartColumnBig, ChartPie, FileChartPie } from 'lucide-react';
 
 interface OptionsBlockSettingsProps {
     slide: MultipleChoiceSlideType | QuizMultipleChoiceSlideType;
-    updateSlide: (id: string, updates: Partial<MultipleChoiceSlideType | QuizMultipleChoiceSlideType>) => void;
     onClose: () => void;
 }
 
-const OptionsBlockSettings: React.FC<OptionsBlockSettingsProps> = ({ slide, updateSlide, onClose }) => {
+const OptionsBlockSettings: React.FC<OptionsBlockSettingsProps> = ({ slide, onClose }) => {
+    const { updateSlide } = usePresentationActions();
     const isQuiz = slide.type === 'quiz-multiple-choice';
 
     const handleOptionTextChange = (optionId: string, newText: string) => {
@@ -55,14 +54,16 @@ const OptionsBlockSettings: React.FC<OptionsBlockSettingsProps> = ({ slide, upda
     const handleCorrectAnswerToggle = (optionId: string, isChecked: boolean) => {
         let updatedCorrectAnswers = [...slide.correctAnswerIds];
         if (isChecked) {
-            updatedCorrectAnswers.push(optionId);
+            if (!slide.type.includes('quiz')) {
+                updatedCorrectAnswers.push(optionId);
+            } else {
+                updatedCorrectAnswers = [optionId];
+            }
         } else {
             updatedCorrectAnswers = updatedCorrectAnswers.filter((id) => id !== optionId);
         }
         updateSlide(slide.id, { correctAnswerIds: updatedCorrectAnswers });
     };
-
-    const isCorrectAnswerEnabled = slide.correctAnswerIds !== undefined;
 
     return (
         <div className='space-y-6'>
@@ -115,15 +116,11 @@ const OptionsBlockSettings: React.FC<OptionsBlockSettingsProps> = ({ slide, upda
                 <div className='space-y-3'>
                     {slide.options.map((option, index) => (
                         <div key={option.id} className='flex items-center space-x-2'>
-                            {isCorrectAnswerEnabled && (
-                                <Checkbox
-                                    checked={slide.correctAnswerIds.includes(option.id)}
-                                    onCheckedChange={(checked) =>
-                                        handleCorrectAnswerToggle(option.id, Boolean(checked))
-                                    }
-                                    className='data-[state=checked]:border-primary data-[state=checked]:bg-primary'
-                                />
-                            )}
+                            <Checkbox
+                                checked={slide.correctAnswerIds.includes(option.id)}
+                                onCheckedChange={(checked) => handleCorrectAnswerToggle(option.id, Boolean(checked))}
+                                className='data-[state=checked]:border-primary data-[state=checked]:bg-primary'
+                            />
                             <Input
                                 type='color'
                                 value={option.color || '#000000'}
@@ -145,20 +142,6 @@ const OptionsBlockSettings: React.FC<OptionsBlockSettingsProps> = ({ slide, upda
                 <Button variant='ghost' className='flex w-full items-center gap-2' onClick={handleAddOption}>
                     <Icon name='Plus' size={16} /> Add option
                 </Button>
-            </div>
-
-            <div className='flex items-center justify-between border-b pb-4'>
-                <Label htmlFor='chooseCorrectAnswers' className='flex items-center gap-1'>
-                    Choose correct answers
-                </Label>
-                <Switch
-                    id='chooseCorrectAnswers'
-                    checked={isCorrectAnswerEnabled}
-                    onCheckedChange={(checked) => {
-                        updateSlide(slide.id, { correctAnswerIds: checked ? slide.correctAnswerIds : [] });
-                    }}
-                    disabled={isQuiz}
-                />
             </div>
 
             {!isQuiz && slide.type === 'multiple-choice' && (

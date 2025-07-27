@@ -6,17 +6,18 @@ import { Icon } from '@/components/creator/icon';
 import { Button } from '@/registry/new-york-v4/ui/button';
 import { Input } from '@/registry/new-york-v4/ui/input';
 import { Label } from '@/registry/new-york-v4/ui/label';
-import { Switch } from '@/registry/new-york-v4/ui/switch';
 import { Textarea } from '@/registry/new-york-v4/ui/textarea';
+import { usePresentationActions } from '@/stores/presentationStore';
 import { TextResponseSlideType } from '@/types/slide';
 
 interface TextResponseSettingsProps {
     slide: TextResponseSlideType;
-    updateSlide: (id: string, updates: Partial<TextResponseSlideType>) => void;
     onClose: () => void;
 }
 
-const TextResponseSettings: React.FC<TextResponseSettingsProps> = ({ slide, updateSlide, onClose }) => {
+const TextResponseSettings: React.FC<TextResponseSettingsProps> = ({ slide, onClose }) => {
+    const { updateSlide } = usePresentationActions();
+
     return (
         <div className='space-y-6'>
             <div className='flex items-center justify-between'>

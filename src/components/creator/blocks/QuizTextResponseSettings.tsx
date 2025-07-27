@@ -6,15 +6,15 @@ import { Icon } from '@/components/creator/icon';
 import { Button } from '@/registry/new-york-v4/ui/button';
 import { Input } from '@/registry/new-york-v4/ui/input';
 import { Label } from '@/registry/new-york-v4/ui/label';
-import { Textarea } from '@/registry/new-york-v4/ui/textarea';
+import { usePresentationActions } from '@/stores/presentationStore';
 import { QuizTextResponseSlideType } from '@/types/slide';
 
 interface QuizTextResponseSettingsProps {
     slide: QuizTextResponseSlideType;
-    updateSlide: (id: string, updates: Partial<QuizTextResponseSlideType>) => void;
     onClose: () => void;
 }
-const QuizTextResponseSettings: React.FC<QuizTextResponseSettingsProps> = ({ slide, updateSlide, onClose }) => {
+const QuizTextResponseSettings: React.FC<QuizTextResponseSettingsProps> = ({ slide, onClose }) => {
+    const { updateSlide } = usePresentationActions();
     const handleAddAnswer = () => {
         const updatedAnswers = [...slide.correctAnswers, 'New Answer'];
         updateSlide(slide.id, { correctAnswers: updatedAnswers });

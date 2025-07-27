@@ -10,17 +10,11 @@ import { CanvasWrapper } from './CanvasWrapper';
 
 interface MultipleChoiceCanvasProps {
     slide: MultipleChoiceSlideType;
-    updateSlide: (id: string, updates: Partial<MultipleChoiceSlideType>) => void;
     activeSelection: { type: string; id: string | null; fieldKey?: string | null };
     setActiveSelection: (selection: { type: string; id: string | null; fieldKey?: string | null }) => void;
 }
 
-const MultipleChoiceCanvas: React.FC<MultipleChoiceCanvasProps> = ({
-    slide,
-    updateSlide,
-    activeSelection,
-    setActiveSelection
-}) => {
+const MultipleChoiceCanvas: React.FC<MultipleChoiceCanvasProps> = ({ slide, activeSelection, setActiveSelection }) => {
     const isQuestionSelected =
         activeSelection.type === 'text-line-block' &&
         activeSelection.id === slide.id &&
@@ -35,7 +29,6 @@ const MultipleChoiceCanvas: React.FC<MultipleChoiceCanvasProps> = ({
                         slide={slide}
                         value={slide.question}
                         fieldKey='question'
-                        updateSlide={updateSlide}
                         isSelected={isQuestionSelected}
                         onSelect={() =>
                             setActiveSelection({ type: 'text-line-block', id: slide.id, fieldKey: 'question' })

@@ -1,3 +1,4 @@
+// src/app/present/page.tsx
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
@@ -12,17 +13,19 @@ import { TextContentPresenter } from '@/components/presentation/TextContentPrese
 import { TextResponsePresenter } from '@/components/presentation/TextResponsePresenter';
 import { VideoPresenter } from '@/components/presentation/VideoPresenter';
 import { Button } from '@/registry/new-york-v4/ui/button';
+import { useSlides } from '@/stores/presentationStore';
 import { Slide } from '@/types/slide';
 
 import { ArrowLeft, ArrowRight, Expand, Shrink } from 'lucide-react';
 import { Socket, io } from 'socket.io-client';
 
-const LOCAL_STORAGE_KEY = 'farenhit-presentation-data';
+// src/app/present/page.tsx
 
 export type SlidePhase = 'INSTRUCTIONS' | 'GET_READY' | 'INTERACTION' | 'RESULTS';
 
 const PresentationPage = () => {
-    const [slides, setSlides] = useState<Slide[]>([]);
+    const slides = useSlides();
+    const [isLoaded, setIsLoaded] = useState(false);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isFullscreen, setIsFullscreen] = useState(false);
     const [socket, setSocket] = useState<Socket | null>(null);
@@ -36,6 +39,46 @@ const PresentationPage = () => {
 
     const currentSlide = slides[currentIndex];
     const isQuiz = currentSlide?.type.startsWith('quiz-');
+
+    useEffect(() => {
+        if (slides.length > 0) {
+            setIsLoaded(true);
+        }
+    }, [slides]);
+
+    useEffect(() => {
+        if (!isLoaded) return;
+
+        if (slides.length === 0) {
+            router.push('/');
+
+            return;
+        }
+
+        fetch('/api/auth/get-presenter-token')
+            .then((res) => res.json())
+            .then(({ token }) => {
+                if (!token) throw new Error('Failed to get presenter token');
+                const wsUrl = process.env.NEXT_PUBLIC_WEBSOCKET_URL || 'http://localhost:3001';
+                const newSocket = io(wsUrl, { auth: { token } });
+                newSocket.on('connect', () => {
+                    setSocket(newSocket);
+                    newSocket.emit('presenter:start', slides);
+                });
+                newSocket.on('session:created', ({ sessionCode }) => {
+                    setSessionCode(sessionCode);
+                });
+                newSocket.on('results:update', (results) => {
+                    setLiveResults(results);
+                });
+
+                return () => {
+                    newSocket.off('results:update');
+                    newSocket.disconnect();
+                };
+            })
+            .catch((error) => console.log('Fetching Error', error));
+    }, [isLoaded, slides, router]);
 
     const changePhase = useCallback(
         (newPhase: SlidePhase) => {
@@ -82,46 +125,6 @@ const PresentationPage = () => {
         }
     }, [timeLeft, closeInteraction]);
 
-    useEffect(() => {
-        try {
-            const savedData = localStorage.getItem(LOCAL_STORAGE_KEY);
-            if (savedData) {
-                const parsedSlides = JSON.parse(savedData);
-                if (Array.isArray(parsedSlides) && parsedSlides.length > 0) {
-                    setSlides(parsedSlides);
-                    fetch('/api/auth/get-presenter-token')
-                        .then((res) => res.json())
-                        .then(({ token }) => {
-                            if (!token) throw new Error('Failed to get presenter token');
-                            const wsUrl = process.env.NEXT_PUBLIC_WEBSOCKET_URL || 'http://localhost:3001';
-                            const newSocket = io(wsUrl, { auth: { token } });
-                            newSocket.on('connect', () => {
-                                setSocket(newSocket);
-                                newSocket.emit('presenter:start', parsedSlides);
-                            });
-                            newSocket.on('session:created', ({ sessionCode }) => {
-                                setSessionCode(sessionCode);
-                            });
-                            newSocket.on('results:update', (results) => {
-                                setLiveResults(results);
-                            });
-
-                            return () => {
-                                newSocket.off('results:update');
-                                newSocket.disconnect();
-                            };
-                        })
-                        .catch((error) => console.log('Fetching Error', error));
-                } else {
-                    router.push('/');
-                }
-            }
-        } catch (error) {
-            console.error('Failed to load presentation', error);
-            router.push('/');
-        }
-    }, [router]);
-
     const navigateTo = useCallback(
         (newIndex: number) => {
             if (newIndex >= 0 && newIndex < slides.length && newIndex !== currentIndex) {
@@ -132,7 +135,6 @@ const PresentationPage = () => {
 
                 setCurrentSlidePhase('INSTRUCTIONS');
                 if (socket && sessionCode) {
-                    const newSlide = slides[newIndex];
                     socket.emit('presenter:navigate', { sessionCode, newIndex });
                     socket.emit('presenter:change_phase', { sessionCode, newPhase: 'INSTRUCTIONS' });
                 }
@@ -191,7 +193,7 @@ const PresentationPage = () => {
         return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
     }, []);
 
-    if (!currentSlide) {
+    if (!isLoaded || !currentSlide) {
         return (
             <div className='bg-background text-foreground flex h-screen w-screen items-center justify-center'>
                 Loading Presentation...

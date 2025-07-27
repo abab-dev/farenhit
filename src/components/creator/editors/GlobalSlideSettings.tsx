@@ -6,6 +6,7 @@ import { Icon } from '@/components/creator/icon';
 import { Button } from '@/registry/new-york-v4/ui/button';
 import { Input } from '@/registry/new-york-v4/ui/input';
 import { Label } from '@/registry/new-york-v4/ui/label';
+import { usePresentationActions } from '@/stores/presentationStore';
 import { Slide } from '@/types/slide';
 
 import { BackgroundSettings } from '../settings-blocks/BackgroundSettings';
@@ -16,11 +17,11 @@ import { VideoSlideSettings } from './VideoSlideSettings';
 
 interface GlobalSlideSettingsProps {
     slide: Slide;
-    updateSlide: (id: string, updates: Partial<Slide>) => void;
     onClose: () => void;
 }
 
-const GlobalSlideSettings: React.FC<GlobalSlideSettingsProps> = ({ slide, updateSlide, onClose }) => {
+const GlobalSlideSettings: React.FC<GlobalSlideSettingsProps> = ({ slide, onClose }) => {
+    const { updateSlide } = usePresentationActions();
     const supportsImage = ['multiple-choice', 'text-response', 'image', 'video'].includes(slide.type);
 
     return (
@@ -40,17 +41,13 @@ const GlobalSlideSettings: React.FC<GlobalSlideSettingsProps> = ({ slide, update
                 />
             </div>
 
-            {slide.type === 'video' && (
-                <VideoSlideSettings slide={slide as Slide & { videoUrl?: string }} updateSlide={updateSlide} />
-            )}
+            {slide.type === 'video' && <VideoSlideSettings slide={slide as Slide & { videoUrl?: string }} />}
 
-            {supportsImage && <ImageSettings slide={slide} updateSlide={updateSlide} />}
+            {supportsImage && <ImageSettings slide={slide} />}
 
-            <BackgroundSettings slide={slide} updateSlide={updateSlide} />
-            <TextColorSetting slide={slide} updateSlide={updateSlide} />
-            {['multiple-choice', 'text-response'].includes(slide.type) && (
-                <JoiningInstructionsSettings slide={slide} updateSlide={updateSlide} />
-            )}
+            <BackgroundSettings slide={slide} />
+            <TextColorSetting slide={slide} />
+            {['multiple-choice', 'text-response'].includes(slide.type) && <JoiningInstructionsSettings slide={slide} />}
         </div>
     );
 };

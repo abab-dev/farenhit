@@ -9,12 +9,11 @@ import { CanvasWrapper } from './CanvasWrapper';
 
 interface ImageCanvasProps {
     slide: ImageContentSlideType;
-    updateSlide: (id: string, updates: Partial<ImageContentSlideType>) => void;
     activeSelection: { type: string; id: string | null; fieldKey?: string | null };
     setActiveSelection: (selection: { type: string; id: string | null; fieldKey?: string | null }) => void;
 }
 
-const ImageCanvas: React.FC<ImageCanvasProps> = ({ slide, updateSlide, activeSelection, setActiveSelection }) => {
+const ImageCanvas: React.FC<ImageCanvasProps> = ({ slide, activeSelection, setActiveSelection }) => {
     const isHeadingSelected =
         activeSelection.type === 'text-line-block' &&
         activeSelection.id === slide.id &&
@@ -28,7 +27,6 @@ const ImageCanvas: React.FC<ImageCanvasProps> = ({ slide, updateSlide, activeSel
                         slide={slide}
                         value={slide.heading}
                         fieldKey='heading'
-                        updateSlide={updateSlide}
                         isSelected={isHeadingSelected}
                         onSelect={() =>
                             setActiveSelection({ type: 'text-line-block', id: slide.id, fieldKey: 'heading' })

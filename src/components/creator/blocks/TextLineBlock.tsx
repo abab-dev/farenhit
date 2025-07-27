@@ -4,6 +4,7 @@ import React from 'react';
 
 import { cn } from '@/lib/utils';
 import { Input } from '@/registry/new-york-v4/ui/input';
+import { usePresentationActions } from '@/stores/presentationStore';
 import { Slide, TextLineData } from '@/types/slide';
 
 import { FloatingToolbar } from './FloatingToolbar';
@@ -12,7 +13,6 @@ interface TextLineBlockProps {
     slide: Slide;
     value: TextLineData;
     fieldKey: string;
-    updateSlide: (id: string, updates: { [key: string]: any }) => void;
     isSelected: boolean;
     onSelect: () => void;
     placeholder?: string;
@@ -23,12 +23,12 @@ const TextLineBlock: React.FC<TextLineBlockProps> = ({
     slide,
     value,
     fieldKey,
-    updateSlide,
     isSelected,
     onSelect,
     placeholder = 'Your text here...',
     className
 }) => {
+    const { updateSlide } = usePresentationActions();
     const updateValue = (newValue: TextLineData) => {
         updateSlide(slide.id, {
             [fieldKey]: newValue

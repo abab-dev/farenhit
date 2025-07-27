@@ -4,16 +4,18 @@ import React from 'react';
 
 import { Input } from '@/registry/new-york-v4/ui/input';
 import { Label } from '@/registry/new-york-v4/ui/label';
+import { usePresentationActions } from '@/stores/presentationStore';
 import { Slide } from '@/types/slide';
 
 import { ImageSettings } from '../settings-blocks/ImageSettings';
 
 interface VideoSlideSettingsProps {
     slide: Slide & { videoUrl?: string };
-    updateSlide: (id: string, updates: Partial<Slide>) => void;
 }
 
-const VideoSlideSettings: React.FC<VideoSlideSettingsProps> = ({ slide, updateSlide }) => {
+const VideoSlideSettings: React.FC<VideoSlideSettingsProps> = ({ slide }) => {
+    const { updateSlide } = usePresentationActions();
+
     return (
         <div className='space-y-6'>
             <div className='space-y-2 border-b pb-4'>
@@ -25,7 +27,7 @@ const VideoSlideSettings: React.FC<VideoSlideSettingsProps> = ({ slide, updateSl
                     onChange={(e) => updateSlide(slide.id, { videoUrl: e.target.value })}
                 />
             </div>
-            <ImageSettings slide={slide} updateSlide={updateSlide} />
+            <ImageSettings slide={slide} />
         </div>
     );
 };

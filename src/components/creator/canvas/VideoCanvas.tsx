@@ -9,12 +9,11 @@ import { CanvasWrapper } from './CanvasWrapper';
 
 interface VideoCanvasProps {
     slide: VideoContentSlideType;
-    updateSlide: (id: string, updates: Partial<VideoContentSlideType>) => void;
     activeSelection: { type: string; id: string | null; fieldKey?: string | null };
     setActiveSelection: (selection: { type: string; id: string | null; fieldKey?: string | null }) => void;
 }
 
-const VideoCanvas: React.FC<VideoCanvasProps> = ({ slide, updateSlide, activeSelection, setActiveSelection }) => {
+const VideoCanvas: React.FC<VideoCanvasProps> = ({ slide, activeSelection, setActiveSelection }) => {
     const isHeadingSelected =
         activeSelection.type === 'text-line-block' &&
         activeSelection.id === slide.id &&
@@ -51,7 +50,6 @@ const VideoCanvas: React.FC<VideoCanvasProps> = ({ slide, updateSlide, activeSel
                         slide={slide}
                         value={slide.heading}
                         fieldKey='heading'
-                        updateSlide={updateSlide}
                         isSelected={isHeadingSelected}
                         onSelect={() =>
                             setActiveSelection({ type: 'text-line-block', id: slide.id, fieldKey: 'heading' })

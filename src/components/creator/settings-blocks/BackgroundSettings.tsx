@@ -1,22 +1,24 @@
+// src/components/creator/settings-blocks/BackgroundSettings.tsx
 'use client';
 
 import React from 'react';
 
 import { Icon } from '@/components/creator/icon';
 import { Button } from '@/registry/new-york-v4/ui/button';
-import { Checkbox } from '@/registry/new-york-v4/ui/checkbox';
 import { Input } from '@/registry/new-york-v4/ui/input';
 import { Label } from '@/registry/new-york-v4/ui/label';
-import { Switch } from '@/registry/new-york-v4/ui/switch';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/registry/new-york-v4/ui/tooltip';
+import { usePresentationActions } from '@/stores/presentationStore';
 import { Slide } from '@/types/slide';
+
+// src/components/creator/settings-blocks/BackgroundSettings.tsx
 
 interface BackgroundSettingsProps {
     slide: Slide;
-    updateSlide: (id: string, updates: Partial<Slide>) => void;
 }
 
-const BackgroundSettings: React.FC<BackgroundSettingsProps> = ({ slide, updateSlide }) => {
+const BackgroundSettings: React.FC<BackgroundSettingsProps> = ({ slide }) => {
+    const { updateSlide } = usePresentationActions();
+
     return (
         <div className='space-y-4 border-b pb-4'>
             <h4 className='text-lg font-medium text-gray-700'>Background</h4>

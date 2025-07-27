@@ -1,24 +1,19 @@
-// components/creator/settings-blocks/TextColorSetting.tsx
 'use client';
 
 import React from 'react';
 
-import { Button } from '@/registry/new-york-v4/ui/button';
-import { Checkbox } from '@/registry/new-york-v4/ui/checkbox';
 import { Input } from '@/registry/new-york-v4/ui/input';
 import { Label } from '@/registry/new-york-v4/ui/label';
-import { Switch } from '@/registry/new-york-v4/ui/switch';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/registry/new-york-v4/ui/tooltip';
+import { usePresentationActions } from '@/stores/presentationStore';
 import { Slide } from '@/types/slide';
-
-// components/creator/settings-blocks/TextColorSetting.tsx
 
 interface TextColorSettingProps {
     slide: Slide;
-    updateSlide: (id: string, updates: Partial<Slide>) => void;
 }
 
-const TextColorSetting: React.FC<TextColorSettingProps> = ({ slide, updateSlide }) => {
+const TextColorSetting: React.FC<TextColorSettingProps> = ({ slide }) => {
+    const { updateSlide } = usePresentationActions();
+
     return (
         <div className='space-y-4 border-b pb-4'>
             <h4 className='text-lg font-medium text-gray-700'>Text</h4>

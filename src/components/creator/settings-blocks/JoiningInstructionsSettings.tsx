@@ -3,19 +3,18 @@
 import React from 'react';
 
 import { Icon } from '@/components/creator/icon';
-import { Button } from '@/registry/new-york-v4/ui/button';
-import { Checkbox } from '@/registry/new-york-v4/ui/checkbox';
-import { Input } from '@/registry/new-york-v4/ui/input';
 import { Label } from '@/registry/new-york-v4/ui/label';
 import { Switch } from '@/registry/new-york-v4/ui/switch';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/registry/new-york-v4/ui/tooltip';
+import { usePresentationActions } from '@/stores/presentationStore';
 import { Slide } from '@/types/slide';
 
 interface JoiningInstructionsSettingsProps {
     slide: Slide;
-    updateSlide: (id: string, updates: Partial<Slide>) => void;
 }
-const JoiningInstructionsSettings: React.FC<JoiningInstructionsSettingsProps> = ({ slide, updateSlide }) => {
+const JoiningInstructionsSettings: React.FC<JoiningInstructionsSettingsProps> = ({ slide }) => {
+    const { updateSlide } = usePresentationActions();
+
     return (
         <div className='space-y-4 border-b pb-4'>
             <h4 className='text-lg font-medium text-gray-700'>Joining Instructions</h4>

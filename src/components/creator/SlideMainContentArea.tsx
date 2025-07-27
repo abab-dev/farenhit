@@ -22,23 +22,16 @@ const TextContentCanvas = dynamic(() => import('./canvas/TextContentCanvas').the
 
 interface SlideMainContentAreaProps {
     slide: Slide;
-    updateSlide: (id: string, updates: Partial<Slide>) => void;
     activeSelection: { type: string; id: string | null; fieldKey?: string | null };
     setActiveSelection: (selection: { type: string; id: string | null; fieldKey?: string | null }) => void;
 }
 
-const SlideMainContentArea: React.FC<SlideMainContentAreaProps> = ({
-    slide,
-    updateSlide,
-    activeSelection,
-    setActiveSelection
-}) => {
+const SlideMainContentArea: React.FC<SlideMainContentAreaProps> = ({ slide, activeSelection, setActiveSelection }) => {
     switch (slide.type) {
         case 'text-content':
             return (
                 <TextContentCanvas
                     slide={slide}
-                    updateSlide={updateSlide}
                     activeSelection={activeSelection}
                     setActiveSelection={setActiveSelection}
                 />
@@ -48,7 +41,6 @@ const SlideMainContentArea: React.FC<SlideMainContentAreaProps> = ({
             return (
                 <MultipleChoiceCanvas
                     slide={slide}
-                    updateSlide={updateSlide}
                     activeSelection={activeSelection}
                     setActiveSelection={setActiveSelection}
                 />
@@ -58,28 +50,17 @@ const SlideMainContentArea: React.FC<SlideMainContentAreaProps> = ({
             return (
                 <TextResponseCanvas
                     slide={slide}
-                    updateSlide={updateSlide}
                     activeSelection={activeSelection}
                     setActiveSelection={setActiveSelection}
                 />
             );
         case 'image':
             return (
-                <ImageCanvas
-                    slide={slide}
-                    updateSlide={updateSlide}
-                    activeSelection={activeSelection}
-                    setActiveSelection={setActiveSelection}
-                />
+                <ImageCanvas slide={slide} activeSelection={activeSelection} setActiveSelection={setActiveSelection} />
             );
         case 'video':
             return (
-                <VideoCanvas
-                    slide={slide}
-                    updateSlide={updateSlide}
-                    activeSelection={activeSelection}
-                    setActiveSelection={setActiveSelection}
-                />
+                <VideoCanvas slide={slide} activeSelection={activeSelection} setActiveSelection={setActiveSelection} />
             );
         default:
             return (

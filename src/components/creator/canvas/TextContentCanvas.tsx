@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 
 import { cn } from '@/lib/utils';
 import { Button } from '@/registry/new-york-v4/ui/button';
+import { usePresentationActions } from '@/stores/presentationStore';
 import { TextContentSlideType } from '@/types/slide';
 import { Color } from '@tiptap/extension-color';
 import { TextAlign } from '@tiptap/extension-text-align';
@@ -18,17 +19,12 @@ import { CanvasWrapper } from './CanvasWrapper';
 
 interface TextContentCanvasProps {
     slide: TextContentSlideType;
-    updateSlide: (id: string, updates: Partial<TextContentSlideType>) => void;
     activeSelection: { type: string; id: string | null; fieldKey?: string | null };
     setActiveSelection: (selection: { type: string; id: string | null; fieldKey?: string | null }) => void;
 }
 
-const TextContentCanvas: React.FC<TextContentCanvasProps> = ({
-    slide,
-    updateSlide,
-    activeSelection,
-    setActiveSelection
-}) => {
+const TextContentCanvas: React.FC<TextContentCanvasProps> = ({ slide, activeSelection, setActiveSelection }) => {
+    const { updateSlide } = usePresentationActions();
     const isSelected = activeSelection.id === slide.id && activeSelection.type === 'slide';
     const [isEditing, setIsEditing] = useState(false);
 
