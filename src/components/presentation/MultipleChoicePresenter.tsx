@@ -4,27 +4,18 @@ import React, { useMemo } from 'react';
 
 import { SlidePhase } from '@/app/present/page';
 import { cn } from '@/lib/utils';
-import { Button } from '@/registry/new-york-v4/ui/button';
 import { MultipleChoiceSlideType } from '@/types/slide';
 
 import { PresenterWrapper } from './PresenterWrapper';
-import { Check, Play, XCircle } from 'lucide-react';
+import { Check } from 'lucide-react';
 
 interface MultipleChoicePresenterProps {
     slide: MultipleChoiceSlideType;
     liveResults?: Record<string, number>;
     phase: SlidePhase;
-    onStart: () => void;
-    onStop: () => void;
 }
 
-export const MultipleChoicePresenter: React.FC<MultipleChoicePresenterProps> = ({
-    slide,
-    liveResults,
-    phase,
-    onStart,
-    onStop
-}) => {
+export const MultipleChoicePresenter: React.FC<MultipleChoicePresenterProps> = ({ slide, liveResults, phase }) => {
     const responses = liveResults || slide.responses || {};
 
     const totalVotes = useMemo(() => {
@@ -36,30 +27,18 @@ export const MultipleChoicePresenter: React.FC<MultipleChoicePresenterProps> = (
             <h1 className='text-center text-4xl font-bold' style={{ color: slide.question.color || slide.textColor }}>
                 {slide.question.content}
             </h1>
-            <div className='flex-grow' />
-            <Button onClick={onStart} size='sm' className='bg-primary text-primary-foreground hover:bg-primary/90'>
-                <Play className='mr-1 h-2 w-2' />
-                Start Quiz
-            </Button>
         </div>
     );
 
     const InteractionView = (
         <div className='flex h-full w-full flex-col items-center justify-start gap-8 p-12'>
-            <div className='relative flex w-full items-center justify-center'>
-                <Button
-                    onClick={onStop}
-                    className='bg-destructive text-destructive-foreground hover:bg-destructive/90 absolute left-0'
-                    size='sm'>
-                    <XCircle className='mr-2 h-4 w-4' />
-                    Stop
-                </Button>
-
-                <h1
-                    className='text-center text-4xl font-bold'
-                    style={{ color: slide.question.color || slide.textColor }}>
-                    {slide.question.content}
-                </h1>
+            <h1 className='text-center text-4xl font-bold' style={{ color: slide.question.color || slide.textColor }}>
+                {slide.question.content}
+            </h1>
+            <div className='flex flex-grow items-center justify-center text-2xl opacity-50'>
+                <p>
+                    {totalVotes} {totalVotes === 1 ? 'vote' : 'votes'} received
+                </p>
             </div>
         </div>
     );

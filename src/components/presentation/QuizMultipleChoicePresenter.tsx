@@ -4,11 +4,10 @@ import React, { useMemo } from 'react';
 
 import { SlidePhase } from '@/app/present/page';
 import { cn } from '@/lib/utils';
-import { Button } from '@/registry/new-york-v4/ui/button';
 import { QuizMultipleChoiceSlideType } from '@/types/slide';
 
 import { PresenterWrapper } from './PresenterWrapper';
-import { Play, Timer } from 'lucide-react';
+import { Timer } from 'lucide-react';
 
 interface QuizMultipleChoicePresenterProps {
     slide: QuizMultipleChoiceSlideType;
@@ -16,15 +15,13 @@ interface QuizMultipleChoicePresenterProps {
     phase: SlidePhase;
     timeLeft: number | null;
     bufferTimeLeft: number | null;
-    onStart: () => void;
 }
 export const QuizMultipleChoicePresenter: React.FC<QuizMultipleChoicePresenterProps> = ({
     slide,
     liveResults,
     phase,
     timeLeft,
-    bufferTimeLeft,
-    onStart
+    bufferTimeLeft
 }) => {
     const responses = liveResults || slide.responses || {};
     const totalVotes = useMemo(() => Object.values(responses).reduce((sum, count) => sum + count, 0), [responses]);
@@ -34,21 +31,9 @@ export const QuizMultipleChoicePresenter: React.FC<QuizMultipleChoicePresenterPr
             <h1 className='text-4xl font-bold' style={{ color: slide.question.color || slide.textColor }}>
                 {slide.question.content}
             </h1>
-            <div className='flex-grow' />
-            <Button onClick={onStart} size='sm' className='bg-primary text-primary-foreground hover:bg-primary/90'>
-                <Play className='mr-1 h-2 w-2' />
-                Start Quiz
-            </Button>
         </div>
     );
-    const ImageViewOnly = (
-        <div className='relative h-full w-full'>
-            { }
-            <div className='absolute right-5 bottom-5 z-20 rounded-md bg-black/50 p-2 text-sm text-white'>
-                Press Enter to start quiz
-            </div>
-        </div>
-    );
+    const ImageViewOnly = <div className='relative h-full w-full'></div>;
     const GetReadyView = (
         <div className='flex h-full w-full flex-col items-center justify-center p-12 text-center'>
             <h1 className='mb-8 text-4xl font-bold' style={{ color: slide.question.color || slide.textColor }}>
@@ -61,7 +46,7 @@ export const QuizMultipleChoicePresenter: React.FC<QuizMultipleChoicePresenterPr
     const InteractionView = (
         <div className='flex h-full w-full flex-col items-center justify-start gap-8 p-12'>
             <div className='flex w-full items-center justify-between'>
-                <div style={{ width: 100 }} /> { }
+                <div style={{ width: 100 }} /> {}
                 <h1
                     className='text-center text-4xl font-bold'
                     style={{ color: slide.question.color || slide.textColor }}>

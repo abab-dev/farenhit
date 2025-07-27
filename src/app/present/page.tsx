@@ -6,16 +6,15 @@ import { useRouter } from 'next/navigation';
 
 import { ImagePresenter } from '@/components/presentation/ImagePresenter';
 import { MultipleChoicePresenter } from '@/components/presentation/MultipleChoicePresenter';
+import { PresenterControls } from '@/components/presentation/PresenterControls';
 import { QuizMultipleChoicePresenter } from '@/components/presentation/QuizMultipleChoicePresenter';
 import { QuizTextResponsePresenter } from '@/components/presentation/QuizTextResponsePresenter';
 import { TextContentPresenter } from '@/components/presentation/TextContentPresenter';
 import { TextResponsePresenter } from '@/components/presentation/TextResponsePresenter';
 import { VideoPresenter } from '@/components/presentation/VideoPresenter';
-import { Button } from '@/registry/new-york-v4/ui/button';
 import { useSlides } from '@/stores/presentationStore';
 import { Slide } from '@/types/slide';
 
-import { ArrowLeft, ArrowRight, Expand, Shrink } from 'lucide-react';
 import { Socket, io } from 'socket.io-client';
 
 export type SlidePhase = 'INSTRUCTIONS' | 'GET_READY' | 'INTERACTION' | 'RESULTS';
@@ -35,7 +34,6 @@ const PresentationPage = () => {
     const router = useRouter();
 
     const currentSlide = slides[currentIndex];
-    const isQuiz = currentSlide?.type.startsWith('quiz-');
 
     useEffect(() => {
         if (slides.length > 0) {
@@ -140,6 +138,8 @@ const PresentationPage = () => {
         [slides, currentIndex, socket, sessionCode]
     );
 
+    const isQuiz = currentSlide?.type.startsWith('quiz-');
+
     const startInteraction = useCallback(() => {
         if (currentSlidePhase !== 'INSTRUCTIONS' || !currentSlide || isQuiz) return;
         changePhase('INTERACTION');
@@ -208,7 +208,6 @@ const PresentationPage = () => {
                         phase={currentSlidePhase}
                         timeLeft={timeLeft}
                         bufferTimeLeft={bufferTimeLeft}
-                        onStart={startQuiz}
                     />
                 );
             case 'quiz-text-response':
@@ -219,27 +218,16 @@ const PresentationPage = () => {
                         phase={currentSlidePhase}
                         timeLeft={timeLeft}
                         bufferTimeLeft={bufferTimeLeft}
-                        onStart={startQuiz}
                     />
                 );
             case 'multiple-choice':
-                return (
-                    <MultipleChoicePresenter
-                        slide={slide}
-                        liveResults={liveResults}
-                        phase={currentSlidePhase}
-                        onStart={startInteraction}
-                        onStop={closeInteraction}
-                    />
-                );
+                return <MultipleChoicePresenter slide={slide} liveResults={liveResults} phase={currentSlidePhase} />;
             case 'text-response':
                 return (
                     <TextResponsePresenter
                         slide={slide}
                         phase={currentSlidePhase}
                         timeLeft={timeLeft}
-                        onStart={startInteraction}
-                        onStop={closeInteraction}
                         liveResults={liveResults}
                     />
                 );
@@ -254,47 +242,36 @@ const PresentationPage = () => {
         }
     };
 
+    const isInteractive = ['multiple-choice', 'text-response', 'quiz-multiple-choice', 'quiz-text-response'].includes(
+        currentSlide.type
+    );
+
+    const isStoppable = ['multiple-choice', 'text-response'].includes(currentSlide.type);
+
     return (
-        <div className='bg-muted relative flex h-screen w-screen flex-col items-center justify-center overflow-hidden'>
+        <div className='bg-muted relative flex h-screen w-screen flex-col overflow-hidden'>
             {sessionCode && (
                 <div className='bg-card/90 absolute top-4 left-1/2 z-50 -translate-x-1/2 rounded-full px-1 pb-1 text-center shadow-md backdrop-blur-sm'>
                     <span className='text-muted-foreground text-xs tracking-widest uppercase'>Join at </span>
                     <span className='text-primary text-md font-bold tracking-widest'>{sessionCode}</span>
                 </div>
             )}
-            <div className='relative h-full w-full'>{renderSlide(currentSlide)}</div>
-            <div className='absolute right-4 bottom-4 left-4 z-50 flex items-center justify-between'>
-                <div className='bg-card/90 flex items-center gap-2 rounded-lg p-0 shadow-md backdrop-blur-sm'>
-                    <Button
-                        variant='ghost'
-                        size='icon'
-                        onClick={goToPrevSlide}
-                        disabled={currentIndex === 0}
-                        className='text-foreground hover:bg-accent hover:text-accent-foreground disabled:text-muted-foreground disabled:opacity-50'>
-                        <ArrowLeft size={10} />
-                    </Button>
-                    <span className='text-foreground px-2 text-sm font-medium'>
-                        {currentIndex + 1} / {slides.length}
-                    </span>
-                    <Button
-                        variant='ghost'
-                        size='icon'
-                        onClick={goToNextSlide}
-                        disabled={currentIndex === slides.length - 1}
-                        className='text-foreground hover:bg-accent hover:text-accent-foreground disabled:text-muted-foreground disabled:opacity-50'>
-                        <ArrowRight size={10} />
-                    </Button>
-                </div>
-                <div className='bg-card/90 rounded-lg p-0 shadow-md backdrop-blur-sm'>
-                    <Button
-                        variant='ghost'
-                        size='icon'
-                        onClick={toggleFullscreen}
-                        className='text-foreground hover:bg-accent hover:text-accent-foreground'>
-                        {isFullscreen ? <Shrink size={10} /> : <Expand size={10} />}
-                    </Button>
-                </div>
-            </div>
+            <div className='relative flex-grow'>{renderSlide(currentSlide)}</div>
+            <PresenterControls
+                currentIndex={currentIndex}
+                totalSlides={slides.length}
+                onPrev={goToPrevSlide}
+                onNext={goToNextSlide}
+                isFullscreen={isFullscreen}
+                onToggleFullscreen={toggleFullscreen}
+                currentPhase={currentSlidePhase}
+                isInteractive={isInteractive}
+                isQuiz={isQuiz}
+                isStoppable={isStoppable}
+                onStartInteraction={startInteraction}
+                onStartQuiz={startQuiz}
+                onCloseInteraction={closeInteraction}
+            />
         </div>
     );
 };

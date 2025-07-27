@@ -3,18 +3,15 @@
 import React from 'react';
 
 import { SlidePhase } from '@/app/present/page';
-import { Button } from '@/registry/new-york-v4/ui/button';
 import { TextResponseSlideType } from '@/types/slide';
 
 import { PresenterWrapper } from './PresenterWrapper';
-import { MessageSquareQuote, Play, Timer, XCircle } from 'lucide-react';
+import { MessageSquareQuote, Timer } from 'lucide-react';
 
 interface TextResponsePresenterProps {
     slide: TextResponseSlideType;
     phase: SlidePhase;
     timeLeft: number | null;
-    onStart: () => void;
-    onStop: () => void;
     liveResults: any;
 }
 
@@ -22,33 +19,22 @@ export const TextResponsePresenter: React.FC<TextResponsePresenterProps> = ({
     slide,
     phase,
     timeLeft,
-    onStart,
-    onStop,
     liveResults
 }) => {
+    const responses = liveResults || [];
+
     const InstructionsView = (
         <div className='flex h-full w-full flex-col items-center justify-center p-12 text-center'>
             <h1 className='text-4xl font-bold' style={{ color: slide.question.color || slide.textColor }}>
                 {slide.question.content}
             </h1>
-            <div className='flex-grow' />
-            <Button onClick={onStart} size='lg' className='bg-primary text-primary-foreground hover:bg-primary/90'>
-                <Play className='mr-2 h-6 w-6' />
-                Start Question
-            </Button>
         </div>
     );
 
     const InteractionView = (
         <div className='flex h-full w-full flex-col items-center p-12 text-center'>
             <div className='flex w-full items-center justify-between'>
-                <Button
-                    onClick={onStop}
-                    className='bg-destructive text-destructive-foreground hover:bg-destructive/90'
-                    size='sm'>
-                    <XCircle className='mr-2 h-4 w-4' />
-                    Stop
-                </Button>
+                <div style={{ width: timeLeft ? 100 : 0 }} />
                 <h1
                     className='text-center text-4xl font-bold'
                     style={{ color: slide.question.color || slide.textColor }}>
@@ -60,12 +46,14 @@ export const TextResponsePresenter: React.FC<TextResponsePresenterProps> = ({
                         <span>{timeLeft}</span>
                     </div>
                 ) : (
-                    <div style={{ width: 100 }} />
+                    <div />
                 )}
             </div>
             <div className='mt-12 flex flex-grow flex-col items-center justify-center opacity-50'>
                 <MessageSquareQuote size={64} />
-                <p className='mt-4 text-2xl'>Participant responses will appear here live</p>
+                <p className='mt-4 text-2xl'>
+                    {responses.length} {responses.length === 1 ? 'response' : 'responses'} received
+                </p>
             </div>
         </div>
     );
