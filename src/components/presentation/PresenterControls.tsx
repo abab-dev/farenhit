@@ -58,7 +58,7 @@ export const PresenterControls: React.FC<PresenterControlsProps> = ({
             return (
                 <Button
                     onClick={onCloseInteraction}
-                    className='border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20 h-8 rounded-full border px-3 text-xs transition'>
+                    className='border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20 -ml-18 h-8 rounded-full border px-3 text-xs transition'>
                     <XCircle className='mr-1 h-3 w-3' /> Stop
                 </Button>
             );

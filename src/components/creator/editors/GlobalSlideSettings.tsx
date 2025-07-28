@@ -11,7 +11,6 @@ import { Slide } from '@/types/slide';
 
 import { BackgroundSettings } from '../settings-blocks/BackgroundSettings';
 import { ImageSettings } from '../settings-blocks/ImageSettings';
-import { JoiningInstructionsSettings } from '../settings-blocks/JoiningInstructionsSettings';
 import { TextColorSetting } from '../settings-blocks/TextColorSetting';
 import { VideoSlideSettings } from './VideoSlideSettings';
 
@@ -47,7 +46,7 @@ const GlobalSlideSettings: React.FC<GlobalSlideSettingsProps> = ({ slide, onClos
 
             <BackgroundSettings slide={slide} />
             <TextColorSetting slide={slide} />
-            {['multiple-choice', 'text-response'].includes(slide.type) && <JoiningInstructionsSettings slide={slide} />}
+            {/* {['multiple-choice', 'text-response'].includes(slide.type) && <JoiningInstructionsSettings slide={slide} />} */}
         </div>
     );
 };
