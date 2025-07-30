@@ -72,8 +72,6 @@ const usePresentationStore = create<PresentationState>()(
                 addSlide: (type) => {
                     const newId = crypto.randomUUID();
                     let newSlide: Slide;
-                    const option1 = crypto.randomUUID();
-                    const option2 = crypto.randomUUID();
 
                     switch (type) {
                         case 'multiple-choice':
@@ -83,8 +81,8 @@ const usePresentationStore = create<PresentationState>()(
                                 title: 'Untitled Question',
                                 question: { content: 'Your Question Here', bold: true, textAlign: 'center' },
                                 options: [
-                                    { id: option1, text: 'Option A', color: DEFAULT_OPTION_COLORS[0] },
-                                    { id: option2, text: 'Option B', color: DEFAULT_OPTION_COLORS[1] }
+                                    { id: crypto.randomUUID(), text: 'Option A', color: DEFAULT_OPTION_COLORS[0] },
+                                    { id: crypto.randomUUID(), text: 'Option B', color: DEFAULT_OPTION_COLORS[1] }
                                 ],
                                 allowMultipleSelections: false,
                                 correctAnswerIds: undefined,
