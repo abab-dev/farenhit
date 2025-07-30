@@ -34,7 +34,7 @@ const MultipleChoiceCanvas: React.FC<MultipleChoiceCanvasProps> = ({ slide, acti
                             setActiveSelection({ type: 'text-line-block', id: slide.id, fieldKey: 'question' })
                         }
                         placeholder='Your Question...'
-                        // className='!text-4xl font-bold'
+                        className='!text-4xl'
                     />
                 )}
                 <OptionsBlock
