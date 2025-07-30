@@ -1,25 +1,39 @@
 // components/ui/icon.tsx
-// This is a minimal wrapper. You might have a more comprehensive icon setup with lucide-react.
 import React from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { LucideIcon, icons } from 'lucide-react';
+import { LucideIcon } from 'lucide-react';
 
 interface IconProps extends React.SVGProps<SVGSVGElement> {
-    name: keyof typeof icons;
+    name: string;
     color?: string;
     size?: number;
 }
 
 const Icon: React.FC<IconProps> = ({ name, color, size = 24, className, ...props }) => {
-    const LucideIconComponent = icons[name as keyof typeof icons];
+    const [IconComponent, setIconComponent] = React.useState<LucideIcon | null>(null);
 
-    if (!LucideIconComponent) {
+    React.useEffect(() => {
+        const loadIcon = async () => {
+            try {
+                const iconModule = await import('lucide-react');
+                const icon = iconModule[name as keyof typeof iconModule] as LucideIcon;
+                setIconComponent(() => icon);
+            } catch (error) {
+                console.warn(`Icon "${name}" not found`);
+                setIconComponent(null);
+            }
+        };
+
+        loadIcon();
+    }, [name]);
+
+    if (!IconComponent) {
         return null;
     }
 
-    return <LucideIconComponent className={cn(className)} color={color} size={size} {...props} />;
+    return <IconComponent className={cn(className)} color={color} size={size} {...props} />;
 };
 
 export { Icon };

@@ -1,4 +1,3 @@
-// src/components/creator/settings-blocks/ImageSettings.tsx
 'use client';
 
 import React from 'react';
@@ -8,8 +7,6 @@ import { Input } from '@/registry/new-york-v4/ui/input';
 import { Label } from '@/registry/new-york-v4/ui/label';
 import { usePresentationActions } from '@/stores/presentationStore';
 import { Slide } from '@/types/slide';
-
-// src/components/creator/settings-blocks/ImageSettings.tsx
 
 interface ImageSettingsProps {
     slide: Slide & { mainImageUrl?: string; imageLayout?: 'left' | 'right' | 'behind' };

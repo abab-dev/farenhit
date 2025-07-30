@@ -7,8 +7,6 @@ import { Label } from '@/registry/new-york-v4/ui/label';
 import { usePresentationActions } from '@/stores/presentationStore';
 import { Slide } from '@/types/slide';
 
-import { ImageSettings } from '../settings-blocks/ImageSettings';
-
 interface VideoSlideSettingsProps {
     slide: Slide & { videoUrl?: string };
 }
@@ -27,7 +25,6 @@ const VideoSlideSettings: React.FC<VideoSlideSettingsProps> = ({ slide }) => {
                     onChange={(e) => updateSlide(slide.id, { videoUrl: e.target.value })}
                 />
             </div>
-            <ImageSettings slide={slide} />
         </div>
     );
 };

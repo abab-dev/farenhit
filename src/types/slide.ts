@@ -20,6 +20,7 @@ interface BaseSlide {
     imageLayout?: string;
     isTimed?: boolean;
     timerDuration?: number;
+    backgroundImageUrl?: string;
 }
 
 export type MultipleChoiceVisualizationType = 'bars' | 'donut' | 'pie';

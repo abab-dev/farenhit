@@ -33,7 +33,7 @@ const TextResponseCanvas: React.FC<TextResponseCanvasProps> = ({ slide, activeSe
                             setActiveSelection({ type: 'text-line-block', id: slide.id, fieldKey: 'question' })
                         }
                         placeholder='Your Question...'
-                        className='!text-4xl font-bold'
+                        // className='!text-4xl font-bold'
                     />
                 )}
                 <div className='text-muted-foreground mt-8 flex flex-grow flex-col items-center justify-center'>

@@ -25,7 +25,7 @@ export const usePresentation = () => {
         try {
             const savedData = localStorage.getItem(LOCAL_STORAGE_KEY);
             if (savedData) {
-                const parsedSlides = JSON.parse(savedData);
+                const parsedSlides: Slide[] = JSON.parse(savedData);
                 if (Array.isArray(parsedSlides) && parsedSlides.length > 0) {
                     setSlides(parsedSlides);
                     setSelectedSlideId(parsedSlides[0].id);
@@ -61,7 +61,7 @@ export const usePresentation = () => {
                 { id: option3Id, text: 'Donald duck', color: DEFAULT_OPTION_COLORS[2] }
             ],
             correctAnswerIds: [option1Id],
-            selectMultipleOptions: false,
+            allowMultipleSelections: false,
             visualizationType: 'bars',
             showResponsesAsPercentage: true,
             speakerNotes: ''
@@ -90,9 +90,10 @@ export const usePresentation = () => {
         let newSlide: Slide;
 
         switch (type) {
-            case 'multiple-choice':
+            case 'multiple-choice': {
                 const optionId1 = crypto.randomUUID();
                 const optionId2 = crypto.randomUUID();
+
                 newSlide = {
                     id: newId,
                     type: 'multiple-choice',
@@ -103,27 +104,36 @@ export const usePresentation = () => {
                         { id: optionId2, text: 'Option B', color: DEFAULT_OPTION_COLORS[1] }
                     ],
                     correctAnswerIds: [],
-                    selectMultipleOptions: false,
-                    visualizationType: 'bars'
-                } as MultipleChoiceSlideType;
+                    allowMultipleSelections: false,
+                    visualizationType: 'bars',
+                    showResponsesAsPercentage: true,
+                    speakerNotes: '',
+                    additionalDetails: {
+                        content: '',
+                        textAlign: 'center'
+                    }
+                } satisfies MultipleChoiceSlideType;
                 break;
-            case 'quiz-multiple-choice':
-                const quizOptionId1 = crypto.randomUUID();
-                const quizOptionId2 = crypto.randomUUID();
+            }
+            case 'quiz-multiple-choice': {
+                const optionId1 = crypto.randomUUID();
+                const optionId2 = crypto.randomUUID();
+
                 newSlide = {
                     id: newId,
                     type: 'quiz-multiple-choice',
                     title: 'Untitled Quiz',
                     question: { content: 'Your Quiz Question Here', bold: true, textAlign: 'center' },
                     options: [
-                        { id: quizOptionId1, text: 'Answer 1', color: DEFAULT_OPTION_COLORS[0] },
-                        { id: quizOptionId2, text: 'Answer 2', color: DEFAULT_OPTION_COLORS[1] }
+                        { id: optionId1, text: 'Answer 1', color: DEFAULT_OPTION_COLORS[0] },
+                        { id: optionId2, text: 'Answer 2', color: DEFAULT_OPTION_COLORS[1] }
                     ],
                     correctAnswerIds: [],
                     timerDuration: 30
-                } as QuizMultipleChoiceSlideType;
+                } satisfies QuizMultipleChoiceSlideType;
                 break;
-            case 'quiz-text-response':
+            }
+            case 'quiz-text-response': {
                 newSlide = {
                     id: newId,
                     type: 'quiz-text-response',
@@ -132,9 +142,10 @@ export const usePresentation = () => {
                     correctAnswers: ['Correct Answer'],
                     placeholder: 'Type the correct answer...',
                     timerDuration: 30
-                } as QuizTextResponseSlideType;
+                } satisfies QuizTextResponseSlideType;
                 break;
-            case 'image':
+            }
+            case 'image': {
                 newSlide = {
                     id: newId,
                     type: 'image',
@@ -142,7 +153,8 @@ export const usePresentation = () => {
                     heading: { content: 'Your Heading Here', bold: true, textAlign: 'center' }
                 };
                 break;
-            case 'video':
+            }
+            case 'video': {
                 newSlide = {
                     id: newId,
                     type: 'video',
@@ -151,16 +163,18 @@ export const usePresentation = () => {
                     heading: { content: 'Your Heading Here', bold: true, textAlign: 'center' }
                 };
                 break;
-            case 'text-response':
+            }
+            case 'text-response': {
                 newSlide = {
                     id: newId,
                     type: 'text-response',
                     title: 'New Text Response Question',
                     question: { content: 'Type your question here...', bold: true, textAlign: 'center' },
                     placeholder: 'Type your answer...'
-                } as TextResponseSlideType;
+                } satisfies TextResponseSlideType;
                 break;
-            case 'text-content':
+            }
+            case 'text-content': {
                 newSlide = {
                     id: newId,
                     type: 'text-content',
@@ -179,8 +193,9 @@ export const usePresentation = () => {
                             }
                         ]
                     }
-                } as TextContentSlideType;
+                } satisfies TextContentSlideType;
                 break;
+            }
             default:
                 throw new Error(`Unknown slide type: ${type}`);
         }

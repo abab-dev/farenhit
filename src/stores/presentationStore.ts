@@ -72,19 +72,19 @@ const usePresentationStore = create<PresentationState>()(
                 addSlide: (type) => {
                     const newId = crypto.randomUUID();
                     let newSlide: Slide;
+                    const option1 = crypto.randomUUID();
+                    const option2 = crypto.randomUUID();
 
                     switch (type) {
                         case 'multiple-choice':
-                            const optionId1 = crypto.randomUUID();
-                            const optionId2 = crypto.randomUUID();
                             newSlide = {
                                 id: newId,
                                 type: 'multiple-choice',
                                 title: 'Untitled Question',
                                 question: { content: 'Your Question Here', bold: true, textAlign: 'center' },
                                 options: [
-                                    { id: optionId1, text: 'Option A', color: DEFAULT_OPTION_COLORS[0] },
-                                    { id: optionId2, text: 'Option B', color: DEFAULT_OPTION_COLORS[1] }
+                                    { id: option1, text: 'Option A', color: DEFAULT_OPTION_COLORS[0] },
+                                    { id: option2, text: 'Option B', color: DEFAULT_OPTION_COLORS[1] }
                                 ],
                                 allowMultipleSelections: false,
                                 correctAnswerIds: undefined,
@@ -92,16 +92,14 @@ const usePresentationStore = create<PresentationState>()(
                             } as MultipleChoiceSlideType;
                             break;
                         case 'quiz-multiple-choice':
-                            const quizOptionId1 = crypto.randomUUID();
-                            const quizOptionId2 = crypto.randomUUID();
                             newSlide = {
                                 id: newId,
                                 type: 'quiz-multiple-choice',
                                 title: 'Untitled Quiz',
                                 question: { content: 'Your Quiz Question Here', bold: true, textAlign: 'center' },
                                 options: [
-                                    { id: quizOptionId1, text: 'Answer 1', color: DEFAULT_OPTION_COLORS[0] },
-                                    { id: quizOptionId2, text: 'Answer 2', color: DEFAULT_OPTION_COLORS[1] }
+                                    { id: crypto.randomUUID(), text: 'Answer 1', color: DEFAULT_OPTION_COLORS[0] },
+                                    { id: crypto.randomUUID(), text: 'Answer 2', color: DEFAULT_OPTION_COLORS[1] }
                                 ],
                                 correctAnswerIds: [],
                                 timerDuration: 30

@@ -21,7 +21,7 @@ interface GlobalSlideSettingsProps {
 
 const GlobalSlideSettings: React.FC<GlobalSlideSettingsProps> = ({ slide, onClose }) => {
     const { updateSlide } = usePresentationActions();
-    const supportsImage = ['multiple-choice', 'text-response', 'image', 'video'].includes(slide.type);
+    const supportsImage = ['multiple-choice', 'text-response', 'image', 'quiz-multiple-choice'].includes(slide.type);
 
     return (
         <div className='space-y-6'>
